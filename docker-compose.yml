@@ -1,0 +1,33 @@
+# Local development stack: PostgreSQL + pgvector, backend, frontend.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: medimind
+      POSTGRES_PASSWORD: medimind_dev_only
+      POSTGRES_DB: medimind
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medimind"]
+      interval: 5s
+      retries: 10
+  backend:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://medimind:medimind_dev_only@db:5432/medimind
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["8000:8000"]
+    command: sh -c "alembic upgrade head && python -m app.seed.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    volumes: [./frontend:/app]
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+    ports: ["3000:3000"]
+    command: sh -c "npm install && npm run dev -- -H 0.0.0.0"
+volumes:
+  pgdata:

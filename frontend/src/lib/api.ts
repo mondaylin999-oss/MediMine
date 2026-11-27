@@ -1,0 +1,56 @@
+// Typed client for the MediMind FastAPI backend. No secrets live in the frontend.
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+
+type Opts = { method?: string; body?: unknown; token?: string | null; assessmentToken?: string | null; text?: boolean };
+
+export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+  if (opts.token) headers["Authorization"] = `Bearer ${opts.token}`;
+  if (opts.assessmentToken) headers["X-Assessment-Token"] = opts.assessmentToken;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 30000);
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, { method: opts.method ?? "GET", headers, signal: ctrl.signal,
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined, cache: "no-store" });
+  } catch {
+    throw new ApiError(0, "Cannot reach the MediMind server. Check your connection and try again.");
+  } finally { clearTimeout(timer); }
+  if (res.status === 204) return undefined as T;
+  if (!res.ok) {
+    let msg = res.statusText;
+    try { const j = await res.json(); msg = typeof j.detail === "string" ? j.detail : msg; } catch {}
+    throw new ApiError(res.status, msg);
+  }
+  return (opts.text ? res.text() : res.json()) as Promise<T>;
+}
+
+// Assessment access tokens are kept in sessionStorage only (cleared when the tab closes).
+export const assessmentTokens = {
+  get: (id: string) => (typeof window === "undefined" ? null : sessionStorage.getItem(`mm_at_${id}`)),
+  set: (id: string, t: string) => sessionStorage.setItem(`mm_at_${id}`, t),
+};
+
+export type Symptom = { code: string; name_en: string; name_my: string; present: boolean; severity: string | null;
+  duration_days: number | null; onset: string | null; progression: string | null; original_text: string | null; origin: string };
+export type Question = { key: string; type: "choice" | "yes_no" | "duration"; options: string[] | null; symptom_code: string | null; text_en: string; text_my: string };
+export type SafetyTrigger = { rule_code: string; level: string; message_en: string; message_my: string | null; rule_review_status: string };
+export type Safety = { level: "none" | "urgent" | "emergency"; triggers: SafetyTrigger[] };
+export type AssessmentState = { id: string; status: string; language: string; age_group: string | null; symptoms: Symptom[];
+  contradictions: string[]; safety: Safety; next_questions: Question[]; access_token?: string; stored_in_history: boolean;
+  current_medicines: string[]; reported_allergies: string[]; extraction: null | { method: string; llm_used: boolean; llm_note: string | null; unrecognized_phrases: string[] } };
+export type Named = { code: string; name_en: string; name_my: string };
+export type Ref = { id: string; organization: string; title: string; url: string | null; review_status: string };
+export type Match = { condition_code: string; name_en: string; name_my: string | null; description_en: string; description_my: string | null;
+  score: number; score_label: string; score_breakdown: { coverage: number; explained: number; denial_penalty: number; formula: string };
+  matching_symptoms: Named[]; denied_symptoms: Named[]; unexplained_symptoms: Named[]; missing_key_symptoms: Named[]; missing_other_symptoms: Named[];
+  other_possible_explanations: string[]; next_steps_en: string | null; next_steps_my: string | null; references: Ref[]; review_status: string; is_demo: boolean; why_professional: string };
+export type Result = { id: string; outcome: "emergency" | "insufficient_information" | "contradictory" | "ranked"; safety: Safety; matches: Match[];
+  referral: { category: string; rule_ids: string[]; message?: string | null; contradictions?: string[] }; limitations: string[];
+  uses_unreviewed_content: boolean; unreviewed_notice: string | null; emergency_contacts: { label: string; number: string; region?: string }[];
+  engine_versions: Record<string, string>; insufficient_message: string | null };

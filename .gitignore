@@ -1,0 +1,14 @@
+# secrets
+.env
+.env.*
+!.env.example
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+.venv/
+# node
+node_modules/
+.next/
+*.tsbuildinfo

@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html { -webkit-text-size-adjust: 100%; }
+body { @apply bg-ink-50 text-ink-900 antialiased; }
+:lang(my) { line-height: 1.85; }
+*:focus-visible { @apply outline-none ring-2 ring-brand-500 ring-offset-2; }
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .h1 { @apply text-2xl sm:text-3xl font-semibold tracking-tight text-ink-900; }
+  .h2 { @apply text-lg font-semibold text-ink-900; }
+  .muted { @apply text-sm text-ink-500; }
+  .label { @apply mb-1 block text-sm font-medium text-ink-700; }
+  .input { @apply w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-ink-900 placeholder:text-ink-400 focus:border-brand-500; }
+}

@@ -1,0 +1,14 @@
+{
+  "version": "referral-rules-0.1.0-DRAFT",
+  "review_status": "draft",
+  "note": "DRAFT rules written by the development team. Must be reviewed and approved by qualified clinicians before deployment.",
+  "insufficient_information_category": "doctor",
+  "rules": [
+    {"id": "REF_INFANT_FEVER", "category": "urgent", "when": {"age_groups": ["infant"], "symptom": "fever"}},
+    {"id": "REF_PERSISTENT_FEVER", "category": "doctor", "when": {"symptom": "fever", "min_duration_days": 3}},
+    {"id": "REF_ANY_SEVERE", "category": "doctor", "when": {"severity": "severe"}},
+    {"id": "REF_WORSENING", "category": "doctor", "when": {"progression": "worse"}},
+    {"id": "REF_LONG_DURATION", "category": "doctor", "when": {"min_duration_days": 14}},
+    {"id": "REF_VOMITING_CHILD", "category": "doctor", "when": {"age_groups": ["infant", "child"], "symptom": "vomiting"}}
+  ]
+}
