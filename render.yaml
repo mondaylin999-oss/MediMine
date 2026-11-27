@@ -3,6 +3,7 @@ services:
   - type: web
     name: medimind-api
     runtime: docker
+    plan: free
     rootDir: backend
     healthCheckPath: /health
     envVars:
@@ -24,4 +25,4 @@ services:
         sync: false
 databases:
   - name: medimind-db
-    plan: basic-256mb
+    plan: free
