@@ -1,4 +1,5 @@
 "use client";
+import Logo from "@/components/Logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -21,7 +22,7 @@ export default function Header() {
     <header className="sticky top-0 z-30 border-b border-ink-100 bg-white/90 backdrop-blur">
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2 font-semibold text-ink-900">
-          <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-teal-500 text-white">M</span>
+          <Logo size={32} />
           {t.brand.name}
         </Link>
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
