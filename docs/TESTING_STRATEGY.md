@@ -1,6 +1,6 @@
 # Testing strategy
 
-Run: `cd backend && pytest` (86 tests, SQLite, no network). Frontend: `npm run typecheck && npm run build`.
+Run: `cd backend && pytest` (94 tests, SQLite, no network; the medicine importer is tested against the bundled dataset). Frontend: `npm run typecheck && npm run build`.
 
 ## Unit
 | File | Covers |

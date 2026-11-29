@@ -1,9 +1,9 @@
 # Medical sources
 
 These are the reference organisations named in the project brief. They are registered in `medical_sources` with
-`review_status = pending_evaluation`. **No content has been imported from any of them yet**, and MediMind does not claim
-their endorsement. Before importing, confirm terms of use, permitted programmatic access, attribution, update cadence and
-geographic relevance.
+`review_status = pending_evaluation`. **No clinical monographs have been imported from any of them**; the only imported
+content is the RxNorm ingredient-name list described below. MediMind does not claim their endorsement. Before importing
+more, confirm terms of use, permitted programmatic access, attribution, update cadence and geographic relevance.
 
 | Source | URL(s) | Intended use | Access notes to verify |
 |---|---|---|---|
@@ -23,6 +23,30 @@ geographic relevance.
 - If an external source is unavailable, report the limitation and continue with approved local content.
 - Never fabricate citations.
 
+## Implemented: RxNorm ingredient names
+
+`backend/app/seed/import_medicines.py` imports RxNorm **ingredient concepts (tty=IN)** from the NLM RxNav API. The bundled
+snapshot `backend/app/seed/data/rxnorm_ingredients.json` contains **7,021** lowercased, de-duplicated names and RxCUIs
+(retrieved 2026-11-29, RxNorm API 3.1.358). It intentionally excludes IUPAC-style chemical names, names containing
+strengths/digits, and botanical/biological preparations. Common USAN→INN synonyms (e.g. acetaminophen→paracetamol,
+albuterol→salbutamol) are added as searchable aliases.
+
+What the import does **not** contain: uses, warnings, contraindications, side effects, dosing or interactions. Those
+require reviewed monographs. Every imported row is `review_status="draft"`, `is_demo=False`, cites a
+`National Library of Medicine (RxNorm)` source with `review_status="pending_evaluation"`, and is skipped (never
+overwritten) if the generic name already exists.
+
+Licensing note: RxNorm is produced by the U.S. National Library of Medicine. Verify the current NLM/UMLS terms of service
+and attribution requirements before production use. The importer records this note on the source row.
+
+Run it against local SQLite or Supabase:
+
+```bash
+python -m app.seed.import_medicines --dry-run
+python -m app.seed.import_medicines --database-url "postgresql+psycopg://USER:PASS@HOST:5432/postgres"
+python -m app.seed.import_medicines --source rxnorm --limit 7000   # live refresh
+```
+
 ## Next step
-Implement importers behind an interface (e.g. `app/importers/medlineplus.py`) that write **draft** records with full
-provenance (URL, retrieval date, licence note), for a reviewer to approve.
+Implement openFDA/DailyMed/MedlinePlus importers behind the same pattern (draft records + provenance + reviewer approval).
+Do not auto-convert labelling into individual dosing.

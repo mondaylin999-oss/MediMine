@@ -12,8 +12,11 @@
    - optional: `LLM_PROVIDER=openai`, `OPENAI_API_KEY`, `SEND_HEALTH_DATA_TO_LLM`, `MAPS_PROVIDER=osm`, `EMERGENCY_CONTACTS`
 4. Create admin and reviewer accounts: `python -m app.tasks.create_admin admin@org admin`, `… reviewer@org reviewer`.
 5. Load **reviewed** content through the admin API. Do not run the demo seed in production.
-6. Schedule `python -m app.tasks.purge` daily (Render cron job).
-7. Health check: `/health`.
+6. Optional: import the bundled RxNorm ingredient names as **draft** rows (idempotent; hidden until approved):
+   `python -m app.seed.import_medicines --database-url "$DATABASE_URL"`. For Supabase, use the session-pooler
+   connection string; run `alembic upgrade head` first.
+7. Schedule `python -m app.tasks.purge` daily (Render cron job).
+8. Health check: `/health`.
 
 ## Frontend (Vercel)
 1. Import `frontend/` as a Next.js project.
