@@ -17,7 +17,7 @@ function Inner() {
     if (!confirm(id ? t.history.confirmDelete : t.history.confirmAll)) return;
     await api(id ? `/history/${id}` : "/history", { method: "DELETE", token }); load();
   }
-  if (err) return <ErrorState message={err} onRetry={load} />;
+  if (err) return <ErrorState message={err} onRetry={load} retryLabel={t.common.retry} />;
   if (!items) return <ListSkeleton label={t.common.loading} count={4} />;
   return (<>
     <PageHeader title={t.history.title}>{items.length > 0 && <Button variant="danger" onClick={() => del()}>{t.history.deleteAll}</Button>}</PageHeader>

@@ -1,13 +1,15 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Badge, Card, PageHeader } from "@/components/ui";
+import { useCallback, useEffect, useState } from "react";
+import { Badge, Card, ErrorState, PageHeader } from "@/components/ui";
 import { CardGridSkeleton } from "@/components/skeleton";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
 export default function SourceList() {
-  const { t } = useI18n(); const [s, setS] = useState<any[] | null>(null);
-  useEffect(() => { api<any[]>("/sources").then(setS).catch(() => setS([])); }, []);
+  const { t } = useI18n(); const [s, setS] = useState<any[] | null>(null); const [err, setErr] = useState("");
+  const load = useCallback(() => { setErr(""); api<any[]>("/sources").then(setS).catch((e) => setErr(e.message)); }, []);
+  useEffect(() => { load(); }, [load]);
+  if (err) return <ErrorState message={err} onRetry={load} retryLabel={t.common.retry} />;
   if (!s) return <CardGridSkeleton label={t.common.loading} count={4} />;
   return (<div className="grid gap-3 sm:grid-cols-2">{s.map((x) => (<Card key={x.id}>
     <div className="flex items-start justify-between gap-2"><div><p className="text-xs uppercase tracking-wide text-ink-500">{x.organization}</p>

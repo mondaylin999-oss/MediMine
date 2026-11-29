@@ -12,24 +12,24 @@ function Inner() {
   const { t } = useI18n(); const { token, user } = useAuth();
   const [rules, setRules] = useState<any[] | null>(null); const [ev, setEv] = useState<any>(null); const [logs, setLogs] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]); const [feedback, setFeedback] = useState<any[]>([]);
-  const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(""); const [busy, setBusy] = useState(false); const [reload, setReload] = useState(0);
   useEffect(() => {
     api<any[]>("/admin/safety-rules", { token }).then(setRules).catch((e) => setErr(e.message));
-    api<any[]>("/admin/feedback?limit=20", { token }).then(setFeedback).catch(() => {});
-    if (user?.role === "admin") { api<any[]>("/admin/audit-logs?limit=20", { token }).then(setLogs).catch(() => {}); api<any[]>("/admin/users", { token }).then(setUsers).catch(() => {}); }
-  }, [token, user]);
+    api<any[]>("/admin/feedback?limit=20", { token }).then(setFeedback).catch((e) => setErr((p) => p || e.message));
+    if (user?.role === "admin") { api<any[]>("/admin/audit-logs?limit=20", { token }).then(setLogs).catch((e) => setErr((p) => p || e.message)); api<any[]>("/admin/users", { token }).then(setUsers).catch((e) => setErr((p) => p || e.message)); }
+  }, [token, user, reload]);
   async function runEval() { setBusy(true); try { setEv(await api("/admin/evaluations/safety", { method: "POST", token })); } catch (e: any) { setErr(e.message); } finally { setBusy(false); } }
   async function setRole(id: string, role: string) { await api(`/admin/users/${id}/role`, { method: "PUT", token, body: { role } }); setUsers(await api("/admin/users", { token })); }
   return (<div className="space-y-6">
     <PageHeader title={t.admin.title}><div className="flex gap-2"><Link className="font-medium text-brand-700" href="/admin/reviews">{t.admin.reviews}</Link>
       <span className="text-ink-300">·</span><Link className="font-medium text-brand-700" href="/admin/sources">{t.admin.sources}</Link></div></PageHeader>
-    {err && <ErrorState message={err} />}
+    {err && <ErrorState message={err} onRetry={() => { setErr(""); setRules(null); setReload((n) => n + 1); }} retryLabel={t.common.retry} />}
     <Card><div className="mb-3 flex items-center justify-between"><h2 className="h2">{t.admin.eval}</h2><Button onClick={runEval} disabled={busy}>{t.admin.runEval}</Button></div>
       {ev && (<div className="space-y-2 text-sm"><p>{ev.passed}/{ev.total} passed · <span className={ev.dangerous_false_negatives ? "font-bold text-danger-700" : "text-teal-700"}>{t.admin.fn}: {ev.dangerous_false_negatives}</span> · false-positive emergencies: {ev.false_positive_emergencies}</p>
         <p className="text-warn-700">{ev.note}</p>
         <ul className="max-h-64 overflow-auto rounded border border-ink-100">{ev.results.map((r: any) => (<li key={r.id} className="flex justify-between border-b border-ink-50 px-3 py-1">
           <span>{r.id}</span><span className={r.pass ? "text-teal-700" : "text-danger-700"}>{r.expected} → {r.actual}</span></li>))}</ul></div>)}</Card>
-    <Card><h2 className="h2 mb-3">{t.admin.rules}</h2>{!rules ? <TableSkeleton label={t.common.loading} /> : (<table className="w-full text-left text-sm"><thead className="text-ink-500"><tr><th className="py-2">Code</th><th>Level</th><th>Active version</th><th>Status</th></tr></thead>
+    <Card><h2 className="h2 mb-3">{t.admin.rules}</h2>{!rules ? (err ? null : <TableSkeleton label={t.common.loading} />) : (<table className="w-full text-left text-sm"><thead className="text-ink-500"><tr><th className="py-2">Code</th><th>Level</th><th>Active version</th><th>Status</th></tr></thead>
       <tbody>{rules.map((r) => { const v = r.versions.find((x: any) => x.version === r.current_version); return (<tr key={r.id} className="border-t border-ink-100">
         <td className="py-2 font-mono text-xs">{r.code}</td><td><Badge tone={r.level === "emergency" ? "danger" : "warn"}>{r.level}</Badge></td><td>v{r.current_version}</td>
         <td><Badge tone={v?.review_status === "approved" ? "teal" : "warn"}>{v?.review_status}</Badge></td></tr>); })}</tbody></table>)}</Card>

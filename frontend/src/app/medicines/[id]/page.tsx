@@ -1,6 +1,6 @@
 "use client";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Badge, Card, ErrorState, Notice, PageHeader } from "@/components/ui";
 import { DetailSkeleton } from "@/components/skeleton";
 import { api } from "@/lib/api";
@@ -8,8 +8,9 @@ import { useI18n } from "@/lib/i18n";
 
 export default function MedicineDetail() {
   const { id } = useParams<{ id: string }>(); const { t, lang } = useI18n(); const [m, setM] = useState<any>(null); const [err, setErr] = useState("");
-  useEffect(() => { api(`/medicines/${id}`).then(setM).catch((e) => setErr(e.message)); }, [id]);
-  if (err) return <ErrorState message={err} />;
+  const load = useCallback(() => { setErr(""); api(`/medicines/${id}`).then(setM).catch((e) => setErr(e.message)); }, [id]);
+  useEffect(() => { load(); }, [load]);
+  if (err) return <ErrorState message={err} onRetry={load} retryLabel={t.common.retry} />;
   if (!m) return <DetailSkeleton label={t.common.loading} />;
   const cls: Record<string, string> = { otc: t.meds.otc, prescription: t.meds.prescription, varies: t.meds.varies, unknown: t.meds.unknownClass };
   const List = ({ title, items, tone }: { title: string; items: string[]; tone?: string }) => (<Card className={tone}><h2 className="h2 mb-2">{title}</h2>

@@ -5,6 +5,18 @@ export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
 
+const AUTH_ENDPOINTS = ["/auth/login", "/auth/signup"];
+
+// A 401 on an authenticated call means the session is gone: clear it once and send the user to log in,
+// remembering where they were. Credential failures on the auth endpoints are shown by the form instead.
+function handleUnauthorized(path: string) {
+  if (typeof window === "undefined" || AUTH_ENDPOINTS.includes(path)) return;
+  sessionStorage.removeItem("mm_token");
+  if (window.location.pathname === "/login" || window.location.pathname === "/signup") return;
+  const next = encodeURIComponent(window.location.pathname + window.location.search);
+  window.location.replace(`/login?expired=1&next=${next}`);
+}
+
 type Opts = { method?: string; body?: unknown; token?: string | null; assessmentToken?: string | null; text?: boolean };
 
 export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
@@ -23,6 +35,7 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
   } finally { clearTimeout(timer); }
   if (res.status === 204) return undefined as T;
   if (!res.ok) {
+    if (res.status === 401 && opts.token) handleUnauthorized(path);
     let msg = res.statusText;
     try { const j = await res.json(); msg = typeof j.detail === "string" ? j.detail : msg; } catch {}
     throw new ApiError(res.status, msg);

@@ -21,7 +21,7 @@ function Inner() {
   async function showHistory(it: any) { setOpen(it.id); setHist(await api(`/admin/reviews/history?entity=${it.entity}&entity_id=${it.id}`, { token })); }
   return (<div className="space-y-4"><PageHeader title={t.admin.queue} sub="Unreviewed medical content must not silently become approved guidance. You cannot approve changes you made." />
     <div className="flex gap-2">{["draft", "in_review", "approved", "rejected"].map((s) => (<Button key={s} size="sm" variant={s === status ? "primary" : "secondary"} onClick={() => setStatus(s)}>{s}</Button>))}</div>
-    {err && <ErrorState message={err} />}
+    {err && <ErrorState message={err} onRetry={load} retryLabel={t.common.retry} />}
     {!q ? <ListSkeleton label={t.common.loading} /> : q.items.length === 0 ? <EmptyState>{t.common.none}</EmptyState> : (<div className="space-y-2">{q.items.map((it: any) => (<Card key={`${it.entity}-${it.id}`} className="p-4">
       <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2"><Badge>{it.entity}</Badge><span className="font-medium">{it.label}</span>
         {it.version && <span className="text-xs text-ink-500">v{it.version}</span>}{it.is_demo && <Badge tone="warn">{t.common.demo}</Badge>}</div>

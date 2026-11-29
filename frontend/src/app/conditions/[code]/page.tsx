@@ -1,6 +1,6 @@
 "use client";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Badge, Card, ErrorState, PageHeader } from "@/components/ui";
 import { DetailSkeleton } from "@/components/skeleton";
 import { api } from "@/lib/api";
@@ -9,8 +9,9 @@ import { loc, useI18n } from "@/lib/i18n";
 export default function ConditionPage() {
   const { code } = useParams<{ code: string }>(); const { t, lang } = useI18n();
   const [c, setC] = useState<any>(null); const [err, setErr] = useState("");
-  useEffect(() => { api(`/conditions/${code}`).then(setC).catch((e) => setErr(e.message)); }, [code]);
-  if (err) return <ErrorState message={err} />;
+  const load = useCallback(() => { setErr(""); api(`/conditions/${code}`).then(setC).catch((e) => setErr(e.message)); }, [code]);
+  useEffect(() => { load(); }, [load]);
+  if (err) return <ErrorState message={err} onRetry={load} retryLabel={t.common.retry} />;
   if (!c) return <DetailSkeleton label={t.common.loading} />;
   return (<div className="mx-auto max-w-3xl space-y-4">
     <PageHeader title={loc(c, "name", lang)} sub={loc(c, "description", lang)} />
