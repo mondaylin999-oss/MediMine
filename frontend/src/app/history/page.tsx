@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import RequireAuth from "@/components/RequireAuth";
-import { Badge, Button, Card, EmptyState, ErrorState, PageHeader } from "@/components/ui";
+import { Badge, Button, Card, EmptyState, ErrorState, PageHeader, Reveal } from "@/components/ui";
 import { ListSkeleton } from "@/components/skeleton";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -21,14 +21,14 @@ function Inner() {
   if (!items) return <ListSkeleton label={t.common.loading} count={4} />;
   return (<>
     <PageHeader title={t.history.title}>{items.length > 0 && <Button variant="danger" onClick={() => del()}>{t.history.deleteAll}</Button>}</PageHeader>
-    {items.length === 0 ? <EmptyState>{t.history.empty}</EmptyState> : (<div className="space-y-3">{items.map((a) => (<Card key={a.id}>
+    {items.length === 0 ? <EmptyState>{t.history.empty}</EmptyState> : (<div className="space-y-3">{items.map((a, i) => (<Reveal key={a.id} delay={Math.min(i, 8) * 45}><Card>
       <div className="flex flex-wrap items-center justify-between gap-2"><div>
         <p className="font-medium">{new Date(a.created_at).toLocaleString(lang === "my" ? "my-MM" : "en-GB")}</p>
         <p className="text-sm text-ink-600">{a.symptoms.filter((s: any) => s.present).map((s: any) => `${s.code.replace(/_/g, " ")}${s.severity ? ` (${(t.severity as any)[s.severity]})` : ""}`).join(", ")}</p>
         {a.top_match && <p className="text-sm">{t.results.possible}: {a.top_match}</p>}</div>
         <div className="flex items-center gap-2">{a.referral && <Badge tone={a.referral === "emergency" ? "danger" : "brand"}>{(t.referral as any)[a.referral]}</Badge>}
           <Link href={`/check/${a.id}/results`} className="text-sm font-medium text-brand-700">{t.history.open}</Link>
-          <Button size="sm" variant="ghost" onClick={() => del(a.id)}>{t.common.delete}</Button></div></div></Card>))}</div>)}
+          <Button size="sm" variant="ghost" onClick={() => del(a.id)}>{t.common.delete}</Button></div></div></Card></Reveal>))}</div>)}
   </>);
 }
 export default function History() { return <RequireAuth><Inner /></RequireAuth>; }

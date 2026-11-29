@@ -10,8 +10,8 @@ export default function SymptomEditor({ symptoms, onCorrect, onRemove, busy }: {
   const { t, lang } = useI18n();
   if (!symptoms.length) return <EmptyState>{t.check.noneFound}</EmptyState>;
   const base = (s: Symptom): Correction => ({ code: s.code, present: s.present, severity: s.severity, duration_days: s.duration_days, progression: s.progression, onset: s.onset });
-  return (<ul className="space-y-3">{symptoms.map((s) => (
-    <li key={`${s.code}-${s.present}`} className="rounded-lg border border-ink-100 p-3">
+  return (<ul className="space-y-3">{symptoms.map((s, i) => (
+    <li key={`${s.code}-${s.present}`} className="animate-fadeUp rounded-lg border border-ink-100 p-3" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2"><span className="font-medium">{lang === "my" ? s.name_my : s.name_en}</span>
           <Badge tone={s.present ? "teal" : "neutral"}>{s.present ? t.check.present : t.check.absent}</Badge></div>

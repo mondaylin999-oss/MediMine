@@ -4,6 +4,7 @@ import "./globals.css";
 import Providers from "./providers";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import PageTransition from "@/components/PageTransition";
 import { LANG_COOKIE, parseLang } from "@/lib/lang";
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Providers initialLang={lang}>
           <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-2">Skip to content</a>
           <Header />
-          <main id="main" className="container-page py-8">{children}</main>
+          <main id="main" className="container-page py-8"><PageTransition>{children}</PageTransition></main>
           <Footer />
         </Providers>
       </body>

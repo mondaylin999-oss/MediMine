@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import EmergencyPanel from "@/components/EmergencyPanel";
-import { Badge, Button, Card, ErrorState, LinkButton, Notice, PageHeader, Spinner, Steps } from "@/components/ui";
+import { Badge, Button, Card, ErrorState, LinkButton, Notice, PageHeader, Reveal, Spinner, Steps } from "@/components/ui";
 import { api, assessmentTokens, type Match, type MedicineSafety, type Result } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { loc, useI18n } from "@/lib/i18n";
@@ -17,7 +17,7 @@ function MatchCard({ m }: { m: Match }) {
       <div className="min-w-[160px] text-right"><p className="text-2xl font-semibold text-brand-700">{m.score}<span className="text-base text-ink-400">/100</span></p>
         <p className="text-xs text-ink-500">{t.results.scoreLabel}</p></div>
     </div>
-    <div className="h-2 rounded-full bg-ink-100" role="img" aria-label={`${t.results.scoreLabel} ${m.score} / 100`}><div className="h-2 rounded-full bg-brand-500" style={{ width: `${m.score}%` }} /></div>
+    <div className="h-2 overflow-hidden rounded-full bg-ink-100" role="img" aria-label={`${t.results.scoreLabel} ${m.score} / 100`}><div className="h-full origin-left animate-growX rounded-full bg-gradient-to-r from-brand-500 to-teal-500" style={{ width: `${m.score}%` }} /></div>
     <p className="text-xs text-ink-500">{t.results.scoreNote}</p>
     <dl className="grid gap-3 text-sm sm:grid-cols-2">
       <div><dt className="font-medium text-teal-700">{t.results.matching}</dt><dd>{names(m.matching_symptoms)}</dd></div>
@@ -135,7 +135,7 @@ export default function Results() {
         <p className="text-xl font-semibold">{(t.referral as any)[cat]}</p>
         {res.safety.triggers.map((x) => <p key={x.rule_code} className="mt-2 text-warn-700">{x.message_en}</p>)}</Card>
       {findCategory && <LinkButton href={`/healthcare?category=${findCategory}`} variant="secondary">{t.results.findCare}</LinkButton>}
-      {res.outcome === "ranked" ? (<section className="space-y-4"><h2 className="h2">{t.results.possible}</h2>{res.matches.map((m) => <MatchCard key={m.condition_code} m={m} />)}</section>)
+      {res.outcome === "ranked" ? (<section className="space-y-4"><h2 className="h2">{t.results.possible}</h2>{res.matches.map((m, i) => (<Reveal key={m.condition_code} delay={Math.min(i, 6) * 60}><MatchCard m={m} /></Reveal>))}</section>)
         : (<Card className="space-y-3"><p className="text-lg font-medium">{t.results.insufficient}</p>
           {res.referral.contradictions?.length ? <p className="text-warn-700">{t.check.contradictions} {res.referral.contradictions.join(", ")}</p> : null}
           <LinkButton href={res.next_questions.length ? `/check/${id}/questions` : "/check"} variant="secondary">

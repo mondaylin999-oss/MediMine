@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Badge, Card, EmptyState, ErrorState, LinkButton, Notice, PageHeader } from "@/components/ui";
+import { Badge, Card, EmptyState, ErrorState, LinkButton, Notice, PageHeader, Reveal } from "@/components/ui";
 import { CardGridSkeleton } from "@/components/skeleton";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -15,10 +15,10 @@ export default function Medicines() {
     <input className="input max-w-xl" type="search" aria-label={t.common.search} placeholder={t.meds.searchPh} value={q} onChange={(e) => setQ(e.target.value)} />
     {err && <ErrorState message={err} onRetry={load} retryLabel={t.common.retry} />}
     {!data ? <CardGridSkeleton label={t.common.loading} /> : data.items.length === 0 ? <EmptyState>{data.message}</EmptyState> : (
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{data.items.map((m: any) => (
-        <Link key={m.id} href={`/medicines/${m.id}`}><Card className="h-full transition hover:border-brand-200">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{data.items.map((m: any, i: number) => (
+        <Reveal key={m.id} delay={Math.min(i, 8) * 40}><Link href={`/medicines/${m.id}`}><Card hover className="h-full">
           <div className="flex items-start justify-between gap-2"><h2 className="h2 capitalize">{m.generic_name}</h2>{m.review_status !== "approved" && <Badge tone="warn">Draft</Badge>}</div>
-          <p className="muted mt-1">{m.category}</p><p className="mt-3 text-sm">{t.meds.ingredients}: {m.ingredients.join(", ")}</p></Card></Link>))}</div>)}
+          <p className="muted mt-1">{m.category}</p><p className="mt-3 text-sm">{t.meds.ingredients}: {m.ingredients.join(", ")}</p></Card></Link></Reveal>))}</div>)}
     <Notice tone="info">{t.disclaimer.short}</Notice>
   </div>);
 }

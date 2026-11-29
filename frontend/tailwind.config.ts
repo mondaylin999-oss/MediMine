@@ -26,6 +26,8 @@ const config: Config = {
         fadeIn: { "0%": { opacity: "0" }, "100%": { opacity: "1" } },
         popIn: { "0%": { opacity: "0", transform: "scale(.97)" }, "100%": { opacity: "1", transform: "scale(1)" } },
         growX: { "0%": { transform: "scaleX(0)" }, "100%": { transform: "scaleX(1)" } },
+        pageIn: { "0%": { opacity: "0", transform: "translateY(6px)" }, "100%": { opacity: "1", transform: "translateY(0)" } },
+        alertPulse: { "0%": { boxShadow: "0 0 0 0 rgba(200,30,30,.35)" }, "70%": { boxShadow: "0 0 0 12px rgba(200,30,30,0)" }, "100%": { boxShadow: "0 0 0 0 rgba(200,30,30,0)" } },
       },
       animation: {
         skeletonIn: "skeletonIn 250ms ease-out 150ms both",
@@ -33,6 +35,8 @@ const config: Config = {
         fadeIn: "fadeIn 300ms ease-out both",
         popIn: `popIn 420ms ${easeSmooth} both`,
         growX: `growX 640ms ${easeSmooth} both`,
+        pageIn: `pageIn 260ms ${easeSmooth} both`,
+        alertPulse: "alertPulse 2.6s ease-out infinite",
       },
       borderRadius: { xl2: "1.125rem" },
     },
