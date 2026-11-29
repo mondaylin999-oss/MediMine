@@ -13,6 +13,9 @@ const config: Config = {
       },
       fontFamily: { sans: ["Inter", "Noto Sans Myanmar", "Padauk", "system-ui", "sans-serif"] },
       boxShadow: { card: "0 1px 2px rgba(20,28,39,.04), 0 4px 16px rgba(20,28,39,.06)" },
+      // Skeletons stay invisible for a moment first, so a fast response never flashes them.
+      keyframes: { skeletonIn: { "0%": { opacity: "0" }, "100%": { opacity: "1" } } },
+      animation: { skeletonIn: "skeletonIn 250ms ease-out 150ms both" },
       borderRadius: { xl2: "1.125rem" },
     },
   },

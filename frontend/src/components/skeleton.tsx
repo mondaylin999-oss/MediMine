@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cx } from "./ui";
 
 function Region({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
-  return (<div role="status" aria-busy="true" aria-live="polite" className={className}>
+  return (<div role="status" aria-busy="true" aria-live="polite" className={cx("animate-skeletonIn", className)}>
     <span className="sr-only">{label}</span>
     <div aria-hidden className="animate-pulse motion-reduce:animate-none">{children}</div>
   </div>);
@@ -18,10 +18,20 @@ export function Skeleton({ className }: { className?: string }) {
 }
 
 export function SkeletonRows({ rows = 3, className }: { rows?: number; className?: string }) {
-  return (<div aria-hidden className={cx("space-y-3", className)}>
+  return (<div aria-hidden className={cx("space-y-3 animate-skeletonIn", className)}>
     {Array.from({ length: rows }).map((_, i) => (<div key={i} className="flex items-center justify-between gap-4">
       <Skeleton className="h-4 w-2/3" /><Skeleton className="h-5 w-16 rounded-full" /></div>))}
   </div>);
+}
+
+// Auth gate only: a small centered hint while the session is restored, not a page layout.
+export function GatePlaceholder({ label, className }: { label: string; className?: string }) {
+  return (<Region label={label} className={cx("flex min-h-[45vh] items-center justify-center", className)}>
+    <div className="flex items-center gap-3 rounded-xl2 border border-ink-100 bg-white px-5 py-4 shadow-card">
+      <Skeleton className="h-8 w-8 rounded-full" />
+      <div className="space-y-2"><Skeleton className="h-3 w-28" /><Skeleton className="h-3 w-20" /></div>
+    </div>
+  </Region>);
 }
 
 export function ListSkeleton({ label, count = 3, className }: { label: string; count?: number; className?: string }) {
