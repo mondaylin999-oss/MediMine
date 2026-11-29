@@ -14,7 +14,7 @@ export default function Medicines() {
     <PageHeader title={t.meds.title} sub={t.meds.noDose}><LinkButton href="/medicines/interactions" variant="secondary">{t.meds.interactions}</LinkButton></PageHeader>
     <input className="input max-w-xl" type="search" aria-label={t.common.search} placeholder={t.meds.searchPh} value={q} onChange={(e) => setQ(e.target.value)} />
     {err && <ErrorState message={err} onRetry={load} retryLabel={t.common.retry} />}
-    {!data ? <CardGridSkeleton label={t.common.loading} /> : data.items.length === 0 ? <EmptyState>{data.message}</EmptyState> : (
+    {err ? null : !data ? <CardGridSkeleton label={t.common.loading} /> : data.items.length === 0 ? <EmptyState>{data.message}</EmptyState> : (
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{data.items.map((m: any, i: number) => (
         <Reveal key={m.id} delay={Math.min(i, 8) * 40}><Link href={`/medicines/${m.id}`}><Card hover className="h-full">
           <div className="flex items-start justify-between gap-2"><h2 className="h2 capitalize">{m.generic_name}</h2>{m.review_status !== "approved" && <Badge tone="warn">Draft</Badge>}</div>

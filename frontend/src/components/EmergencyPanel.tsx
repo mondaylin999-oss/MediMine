@@ -8,7 +8,8 @@ export default function EmergencyPanel({ safety, contacts = [] }: { safety: Safe
   const { t, lang } = useI18n();
   const triggers = safety.triggers.filter((x) => x.level === "emergency");
   return (
-    <section role="alert" aria-live="assertive" className="animate-alertPulse rounded-xl2 border-2 border-danger-600 bg-danger-50 p-6 shadow-card">
+    <section role="alert" aria-live="assertive" className="relative isolate rounded-xl2 border-2 border-danger-600 bg-danger-50 p-6 shadow-card">
+      <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 animate-ringPulse rounded-xl2 border-2 border-danger-600 will-change-transform" />
       <div className="flex items-start gap-4">
         <span aria-hidden className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-danger-600 text-xl font-bold text-white">!</span>
         <div className="space-y-3">

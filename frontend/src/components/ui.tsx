@@ -53,11 +53,12 @@ export function PageHeader({ title, sub, children }: { title: string; sub?: stri
   return (<div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><h1 className="h1">{title}</h1>{sub && <p className="mt-1 max-w-2xl text-ink-600">{sub}</p>}</div>{children}</div>);
 }
 export function Steps({ steps, current }: { steps: string[]; current: number }) {
-  return (<ol className="mb-6 flex items-center gap-2 text-xs sm:text-sm" aria-label="Progress">
-    {steps.map((s, i) => (<li key={s} className="flex items-center gap-2" aria-current={i === current ? "step" : undefined}>
+  // Scrolls inside its own strip, so a long step list can never widen the page on a small screen.
+  return (<ol className="mb-6 -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 text-xs [scrollbar-width:none] sm:text-sm" aria-label="Progress">
+    {steps.map((s, i) => (<li key={s} className="flex shrink-0 items-center gap-2" aria-current={i === current ? "step" : undefined}>
       <span className={cx("flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold transition-colors duration-300 ease-smooth", i < current ? "bg-teal-500 text-white" : i === current ? "bg-brand-600 text-white" : "bg-ink-200 text-ink-600")}>{i + 1}</span>
-      <span className={cx("transition-colors duration-300", i === current ? "font-medium text-ink-900" : "text-ink-500")}>{s}</span>
-      {i < steps.length - 1 && <span className={cx("mx-1 h-px w-6 transition-colors duration-300 sm:w-10", i < current ? "bg-teal-500" : "bg-ink-200")} />}</li>))}</ol>);
+      <span className={cx("whitespace-nowrap transition-colors duration-300", i === current ? "font-medium text-ink-900" : "text-ink-500")}>{s}</span>
+      {i < steps.length - 1 && <span className={cx("mx-1 h-px w-4 shrink-0 transition-colors duration-300 sm:w-10", i < current ? "bg-teal-500" : "bg-ink-200")} />}</li>))}</ol>);
 }
 export function ReviewBadge({ status, label }: { status: string; label: string }) {
   return status === "approved" ? null : <Badge tone="warn">{label}</Badge>;
