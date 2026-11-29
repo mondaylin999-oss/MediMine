@@ -15,7 +15,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
         <p lang="my" style={{ ...text, fontSize: 14, margin: "0 0 24px" }}>ဘာမျှ မသိမ်းဆည်း၊ မပြောင်းလဲထားပါ။</p>
         <button type="button" onClick={() => reset()}
           style={{ padding: "10px 20px", borderRadius: 10, border: 0, background: "#16668c", color: "#fff", fontSize: 14, fontWeight: 500, cursor: "pointer" }}>
-          Reload / ပြန်ဖွင့်ရန်
+          Try again / ထပ်ကြိုးစားပါ
         </button>
         {error.digest && <p style={{ marginTop: 20, fontSize: 12, color: "#94a3b4" }}>{error.digest}</p>}
       </main>

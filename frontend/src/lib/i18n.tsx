@@ -2,19 +2,20 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import en, { type Dict } from "@/locales/en";
 import my from "@/locales/my";
+import { LANG_COOKIE, type Lang } from "@/lib/lang";
 
-export type Lang = "en" | "my";
+export type { Lang };
 const dicts: Record<Lang, Dict> = { en, my };
 const Ctx = createContext<{ lang: Lang; t: Dict; setLang: (l: Lang) => void }>({ lang: "en", t: en, setLang: () => {} });
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("en");
-  useEffect(() => {
-    const saved = localStorage.getItem("mm_lang");
-    if (saved === "en" || saved === "my") setLangState(saved);
-  }, []);
+export function I18nProvider({ children, initialLang }: { children: ReactNode; initialLang: Lang }) {
+  // The root layout reads the cookie, so the server-rendered first paint is already in the chosen language.
+  const [lang, setLangState] = useState<Lang>(initialLang);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
-  const setLang = (l: Lang) => { setLangState(l); localStorage.setItem("mm_lang", l); };
+  const setLang = (l: Lang) => {
+    setLangState(l);
+    document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
+  };
   return <Ctx.Provider value={{ lang, t: dicts[lang], setLang }}>{children}</Ctx.Provider>;
 }
 export const useI18n = () => useContext(Ctx);
