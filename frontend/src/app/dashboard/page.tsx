@@ -23,7 +23,7 @@ function Inner() {
     <div className="grid gap-6 lg:grid-cols-3">
       <Card className="lg:col-span-2"><h2 className="h2 mb-4">{t.dashboard.recent}</h2>
         {err ? <ErrorState message={err} onRetry={load} retryLabel={t.common.retry} /> : !loaded ? <SkeletonRows rows={3} /> : items.length === 0 ? <EmptyState>{t.history.empty}</EmptyState> : (<ul className="divide-y divide-ink-100">{items.map((a) => (
-          <li key={a.id} className="flex items-center justify-between py-3 text-sm"><span>{new Date(a.created_at).toLocaleDateString()} · {a.top_match ?? a.outcome ?? "—"}</span>
+          <li key={a.id} className="flex items-center justify-between py-3 text-sm"><span>{new Date(a.created_at).toLocaleDateString()} · {a.top_match ?? (t.outcome as Record<string, string>)[a.outcome] ?? a.outcome ?? "—"}</span>
             {a.referral && <Badge tone={a.referral === "emergency" ? "danger" : "brand"}>{(t.referral as any)[a.referral]}</Badge>}</li>))}</ul>)}
         <Link href="/history" className="mt-4 inline-block text-sm font-medium text-brand-700">{t.nav.history} →</Link></Card>
       <Card><h2 className="h2 mb-4">{t.dashboard.quick}</h2><div className="flex flex-col gap-2">

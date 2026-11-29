@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import en, { type Dict } from "@/locales/en";
 import my from "@/locales/my";
+import { setDictLang } from "@/lib/dict";
 import { LANG_COOKIE, type Lang } from "@/lib/lang";
 
 export type { Lang };
@@ -11,7 +12,7 @@ const Ctx = createContext<{ lang: Lang; t: Dict; setLang: (l: Lang) => void }>({
 export function I18nProvider({ children, initialLang }: { children: ReactNode; initialLang: Lang }) {
   // The root layout reads the cookie, so the server-rendered first paint is already in the chosen language.
   const [lang, setLangState] = useState<Lang>(initialLang);
-  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => { document.documentElement.lang = lang; setDictLang(lang); }, [lang]);
   const setLang = (l: Lang) => {
     setLangState(l);
     document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;

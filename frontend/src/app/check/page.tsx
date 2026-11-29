@@ -8,8 +8,6 @@ import { api, assessmentTokens, type AssessmentState } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 
-const EXAMPLES = ["I have a headache and mild fever.", "My stomach hurts after eating.", "I feel dizzy and tired.", "ခေါင်းကိုက်နေတယ်။", "အဖျားနည်းနည်းရှိပြီး လည်ချောင်းနာနေတယ်။"];
-
 export default function Check() {
   const { t, lang } = useI18n(); const { token } = useAuth(); const r = useRouter();
   const [text, setText] = useState(""); const [consent, setConsent] = useState(false);
@@ -37,7 +35,7 @@ export default function Check() {
     {!state ? (<Card className="space-y-4">
       <label htmlFor="desc" className="h2 block">{t.check.describe}</label>
       <textarea id="desc" rows={5} maxLength={4000} className="input" placeholder={t.check.placeholder} value={text} onChange={(e) => setText(e.target.value)} />
-      <div><p className="muted mb-2">{t.check.examples}</p><div className="flex flex-wrap gap-2">{EXAMPLES.map((x) => (
+      <div><p className="muted mb-2">{t.check.examples}</p><div className="flex flex-wrap gap-2">{[t.check.sampleA, t.check.sampleB, t.check.sampleC].map((x) => (
         <button key={x} onClick={() => setText(x)} className="rounded-full border border-ink-200 bg-white px-3 py-1 text-sm text-ink-700 hover:border-brand-300">{x}</button>))}</div></div>
       <label className="flex items-start gap-2 text-sm text-ink-600"><input type="checkbox" className="mt-1" checked={consent} onChange={(e) => setConsent(e.target.checked)} />{t.check.aiConsent}</label>
       {err && <ErrorState message={err} />}

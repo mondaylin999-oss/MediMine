@@ -21,7 +21,7 @@ export default function ConditionPage() {
     <Card><h2 className="h2 mb-2">{t.results.nextSteps}</h2><p className="text-ink-700">{loc(c, "next_steps", lang)}</p>
       <p className="mt-2 text-sm">{t.referral[c.default_referral as keyof typeof t.referral]}</p></Card>
     <Card><h2 className="h2 mb-2">{t.results.references}</h2><ul className="text-sm">{c.references.map((r: any) => (
-      <li key={r.id}>{r.url ? <a className="text-brand-700 underline" href={r.url} target="_blank" rel="noreferrer">{r.organization} — {r.title}</a> : `${r.organization} — ${r.title}`} <span className="text-ink-400">({r.review_status})</span></li>))}</ul></Card>
+      <li key={r.id}>{r.url ? <a className="text-brand-700 underline" href={r.url} target="_blank" rel="noreferrer">{r.organization} — {r.title}</a> : `${r.organization} — ${r.title}`} <span className="text-ink-400">({(t.reviewStatus as Record<string, string>)[r.review_status] ?? r.review_status})</span></li>))}</ul></Card>
     <p className="muted">{t.disclaimer.short}</p>
   </div>);
 }

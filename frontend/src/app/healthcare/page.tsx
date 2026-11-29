@@ -26,7 +26,7 @@ function Finder() {
   async function manual() {
     setBusy(true); setErr("");
     try { const g = await api<any>(`/healthcare/geocode?q=${encodeURIComponent(place)}`);
-      if (g.results?.length) await search(g.results[0].lat, g.results[0].lng); else setErr(g.message ?? "Not found"); }
+      if (g.results?.length) await search(g.results[0].lat, g.results[0].lng); else setErr(g.message ?? t.finder.notFound); }
     catch (e: any) { setErr(e.message); } finally { setBusy(false); }
   }
   const mapSrc = origin ? `https://www.openstreetmap.org/export/embed.html?bbox=${origin.lng - 0.03}%2C${origin.lat - 0.03}%2C${origin.lng + 0.03}%2C${origin.lat + 0.03}&layer=mapnik` : null;
@@ -54,7 +54,7 @@ function Finder() {
           <p className="mt-2 text-xs text-ink-400">{f.data_source}</p></Card>))}
         <p className="muted">{data.notice}</p>
       </div>
-      {mapSrc && <iframe title="Map" src={mapSrc} className="h-96 w-full rounded-xl2 border border-ink-100" loading="lazy" />}
+      {mapSrc && <iframe title={t.finder.map} src={mapSrc} className="h-96 w-full rounded-xl2 border border-ink-100" loading="lazy" />}
     </div>)}
   </div>);
 }

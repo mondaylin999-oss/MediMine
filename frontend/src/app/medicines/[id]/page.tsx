@@ -25,7 +25,7 @@ export default function MedicineDetail() {
     <List title={t.meds.warnings} items={m.warnings} tone="border-warn-100" />
     <List title={t.meds.sideEffects} items={m.side_effects} />
     <Card><h2 className="h2 mb-2">{t.meds.age}</h2><p>{m.age_considerations}</p><h2 className="h2 mb-2 mt-4">{t.meds.pregnancy}</h2><p>{m.pregnancy_considerations}</p></Card>
-    <Card><h2 className="h2 mb-2">{t.results.references}</h2><ul className="text-sm">{m.references.map((r: any) => <li key={r.id}>{r.organization} — {r.title} ({r.review_status})</li>)}</ul>
+    <Card><h2 className="h2 mb-2">{t.results.references}</h2><ul className="text-sm">{m.references.map((r: any) => <li key={r.id}>{r.organization} — {r.title} ({(t.reviewStatus as Record<string, string>)[r.review_status] ?? r.review_status})</li>)}</ul>
       <p className="mt-2 text-xs text-ink-500">{t.meds.lastReviewed}: {m.last_reviewed_at ?? "—"} · v{m.version}</p></Card>
   </div>);
 }

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { useI18n } from "@/lib/i18n";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 export { cx };
@@ -39,9 +40,10 @@ export function Spinner({ label }: { label?: string }) {
     <span className="h-5 w-5 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" aria-hidden />
     <span className="text-sm">{label}</span></div>);
 }
-export function ErrorState({ message, onRetry, retryLabel = "Try again" }: { message: string; onRetry?: () => void; retryLabel?: string }) {
+export function ErrorState({ message, onRetry, retryLabel }: { message: string; onRetry?: () => void; retryLabel?: string }) {
+  const { t } = useI18n();
   return (<div role="alert" className="animate-popIn rounded-xl border border-danger-100 bg-danger-50 p-4 text-sm text-danger-800">
-    <p>{message}</p>{onRetry && <Button variant="secondary" size="sm" className="mt-3" onClick={onRetry}>{retryLabel}</Button>}</div>);
+    <p>{message}</p>{onRetry && <Button variant="secondary" size="sm" className="mt-3" onClick={onRetry}>{retryLabel ?? t.common.retry}</Button>}</div>);
 }
 export function EmptyState({ children }: { children: ReactNode }) {
   return <div className="animate-fadeIn rounded-xl border border-dashed border-ink-200 bg-white p-8 text-center text-sm text-ink-500">{children}</div>;
@@ -53,8 +55,9 @@ export function PageHeader({ title, sub, children }: { title: string; sub?: stri
   return (<div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><h1 className="h1">{title}</h1>{sub && <p className="mt-1 max-w-2xl text-ink-600">{sub}</p>}</div>{children}</div>);
 }
 export function Steps({ steps, current }: { steps: string[]; current: number }) {
+  const { t } = useI18n();
   // Scrolls inside its own strip, so a long step list can never widen the page on a small screen.
-  return (<ol className="mb-6 -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 text-xs [scrollbar-width:none] sm:text-sm" aria-label="Progress">
+  return (<ol className="mb-6 -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 text-xs [scrollbar-width:none] sm:text-sm" aria-label={t.common.progress}>
     {steps.map((s, i) => (<li key={s} className="flex shrink-0 items-center gap-2" aria-current={i === current ? "step" : undefined}>
       <span className={cx("flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold transition-colors duration-300 ease-smooth", i < current ? "bg-teal-500 text-white" : i === current ? "bg-brand-600 text-white" : "bg-ink-200 text-ink-600")}>{i + 1}</span>
       <span className={cx("whitespace-nowrap transition-colors duration-300", i === current ? "font-medium text-ink-900" : "text-ink-500")}>{s}</span>

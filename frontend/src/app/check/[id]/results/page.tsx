@@ -30,7 +30,7 @@ function MatchCard({ m }: { m: Match }) {
     <p className="text-sm"><span className="font-medium">{t.results.why}</span> {m.why_professional}</p>
     <details className="text-sm"><summary className="cursor-pointer font-medium text-brand-700">{t.results.howScored}</summary>
       <p className="mt-2 font-mono text-xs">{m.score_breakdown.formula}</p>
-      <p className="text-xs text-ink-600">coverage = {m.score_breakdown.coverage} · explained = {m.score_breakdown.explained} · denial_penalty = {m.score_breakdown.denial_penalty}</p></details>
+      <p className="text-xs text-ink-600">{t.results.coverage} = {m.score_breakdown.coverage} · {t.results.explained} = {m.score_breakdown.explained} · {t.results.denialPenalty} = {m.score_breakdown.denial_penalty}</p></details>
     <div className="flex flex-wrap items-center gap-2 text-sm"><span className="font-medium">{t.results.references}:</span>
       {m.references.map((r) => r.url ? <a key={r.id} href={r.url} target="_blank" rel="noreferrer" className="text-brand-700 underline">{r.title}</a> : <span key={r.id}>{r.title}</span>)}
       {m.review_status !== "approved" && <Badge tone="warn">{t.common.draft}</Badge>}</div>

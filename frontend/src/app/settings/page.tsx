@@ -26,7 +26,7 @@ function Inner() {
     <PageHeader title={t.settings.title} />
     <Card className="grid gap-4 sm:grid-cols-2">
       <div><label className="label" htmlFor="lang">{t.settings.language}</label><select id="lang" className="input" value={p.preferred_language}
-        onChange={(e) => { save({ preferred_language: e.target.value }); setLang(e.target.value as Lang); }}><option value="en">English</option><option value="my">မြန်မာ</option></select></div>
+        onChange={(e) => { save({ preferred_language: e.target.value }); setLang(e.target.value as Lang); }}><option value="en">{t.settings.languageEnglish}</option><option value="my">{t.settings.languageBurmese}</option></select></div>
       <div><label className="label" htmlFor="age">{t.settings.ageGroup}</label><select id="age" className="input" value={p.age_group ?? ""} onChange={(e) => save({ age_group: e.target.value || null })}>
         <option value="">—</option>{Object.entries(t.age).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
     </Card>
@@ -35,7 +35,7 @@ function Inner() {
         <span><span className="font-medium">{t.settings.storeHistory}</span><span className="block text-sm text-ink-500">{t.settings.storeHistoryHint}</span></span></label>
       <label className="flex items-start gap-3"><input type="checkbox" className="mt-1" checked={!!p.consents.ai_processing?.granted} onChange={(e) => consent("ai_processing", e.target.checked)} />
         <span className="font-medium">{t.settings.aiConsent}</span></label>
-      <p className="text-xs text-ink-400">Policy {p.policy_version}</p>
+      <p className="text-xs text-ink-400">{t.settings.policy} {p.policy_version}</p>
     </Card>
     <Card><h2 className="h2 mb-3">{t.settings.allergies}</h2>
       <ul className="mb-3 flex flex-wrap gap-2">{allergies.map((a) => (<li key={a.id}><button className="rounded-full bg-danger-50 px-3 py-1 text-sm text-danger-700"

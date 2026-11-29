@@ -17,7 +17,7 @@ export default function Medicines() {
     {err ? null : !data ? <CardGridSkeleton label={t.common.loading} /> : data.items.length === 0 ? <EmptyState>{data.message}</EmptyState> : (
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{data.items.map((m: any, i: number) => (
         <Reveal key={m.id} delay={Math.min(i, 8) * 40}><Link href={`/medicines/${m.id}`}><Card hover className="h-full">
-          <div className="flex items-start justify-between gap-2"><h2 className="h2 capitalize">{m.generic_name}</h2>{m.review_status !== "approved" && <Badge tone="warn">Draft</Badge>}</div>
+          <div className="flex items-start justify-between gap-2"><h2 className="h2 capitalize">{m.generic_name}</h2>{m.review_status !== "approved" && <Badge tone="warn">{t.common.draftShort}</Badge>}</div>
           <p className="muted mt-1">{m.category}</p><p className="mt-3 text-sm">{t.meds.ingredients}: {m.ingredients.join(", ")}</p></Card></Link></Reveal>))}</div>)}
     <Notice tone="info">{t.disclaimer.short}</Notice>
   </div>);

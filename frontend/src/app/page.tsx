@@ -22,10 +22,10 @@ export default function Landing() {
       <Reveal delay={180} className="relative">
         <div aria-hidden className="pointer-events-none absolute -inset-5 -z-10 rounded-[2rem] bg-gradient-to-br from-brand-100/80 via-white/10 to-teal-100/70 blur-2xl" />
         <Card className="space-y-4 p-6">
-          <div className="rounded-lg bg-ink-50 p-4 text-ink-700">“I have a headache and mild fever since yesterday.”</div>
-          <div className="rounded-lg bg-ink-50 p-4 text-ink-700" lang="my">“အဖျားနည်းနည်းရှိပြီး လည်ချောင်းနာနေတယ်။”</div>
+          <div className="rounded-lg bg-ink-50 p-4 text-ink-700">{t.landing.sampleEn}</div>
+          <div className="rounded-lg bg-ink-50 p-4 text-ink-700" lang="my">{t.landing.sampleMy}</div>
           <div className="space-y-2 rounded-lg border border-ink-100 p-4">
-            <div className="flex justify-between text-sm"><span className="font-medium">{t.results.scoreLabel}</span><span className="text-ink-500">illustrative</span></div>
+            <div className="flex justify-between text-sm"><span className="font-medium">{t.results.scoreLabel}</span><span className="text-ink-500">{t.landing.illustrative}</span></div>
             {demoScores.map(([n, s], i) => (<div key={n} className="space-y-1">
               <div className="flex justify-between text-sm"><span>{n}</span><span className="font-semibold tabular-nums">{s}/100</span></div>
               <div className="h-2 overflow-hidden rounded-full bg-ink-100">

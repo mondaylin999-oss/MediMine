@@ -1,3 +1,5 @@
+import { dict } from "./dict";
+
 // Typed client for the MediMind FastAPI backend. No secrets live in the frontend.
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
@@ -31,7 +33,7 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
     res = await fetch(`${API_URL}${path}`, { method: opts.method ?? "GET", headers, signal: ctrl.signal,
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined, cache: "no-store" });
   } catch {
-    throw new ApiError(0, "Cannot reach the MediMind server. Check your connection and try again.");
+    throw new ApiError(0, dict().errors.offline);
   } finally { clearTimeout(timer); }
   if (res.status === 204) return undefined as T;
   if (!res.ok) {

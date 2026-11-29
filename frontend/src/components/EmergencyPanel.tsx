@@ -23,7 +23,7 @@ export default function EmergencyPanel({ safety, contacts = [] }: { safety: Safe
             : <p className="font-medium text-danger-800">{t.emergency.noNumber}</p>}
           <p className="text-sm text-danger-700">{t.emergency.notSafe}</p>
           <Link href="/healthcare?category=hospital" className="inline-block rounded-lg border border-danger-600 bg-white px-4 py-2 font-medium text-danger-700">{t.emergency.findEr}</Link>
-          {triggers.some((x) => x.rule_review_status !== "approved") && (<p className="text-xs text-danger-700">Safety rule status: {t.common.draft}</p>)}
+          {triggers.some((x) => x.rule_review_status !== "approved") && (<p className="text-xs text-danger-700">{t.emergency.ruleStatus}: {t.common.draft}</p>)}
         </div>
       </div>
     </section>
