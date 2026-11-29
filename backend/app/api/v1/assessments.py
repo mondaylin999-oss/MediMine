@@ -5,7 +5,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.ai.extraction import ExtractedSymptom, extract_local, extract_with_llm, merge
@@ -15,11 +15,11 @@ from app.api.deps import audit, get_assessment_for_caller, optional_user
 from app.core.config import get_settings
 from app.core.security import hash_token, new_opaque_token
 from app.db.session import get_db
-from app.engines import matching, referral, safety
+from app.engines import matching, medicine_safety as ms, referral, safety
 from app.knowledge.lexicon import LEXICON
-from app.models import (Assessment, AssessmentAnswer, AssessmentResult, AssessmentSymptom, Condition, MedicalSource,
-                        Referral, User, UserConsent)
-from app.services import facts_from_assessment, load_profiles, load_safety_rules
+from app.models import (Assessment, AssessmentAnswer, AssessmentFeedback, AssessmentResult, AssessmentSymptom, Condition,
+                        DrugInteraction, MedicalSource, Medicine, MedicineIngredient, Referral, User, UserConsent)
+from app.services import (allowed_statuses, facts_fingerprint, facts_from_assessment, load_profiles, load_safety_rules)
 
 router = APIRouter(prefix="/assessments", tags=["assessments"])
 AgeGroup = Literal["infant", "child", "teen", "adult", "older_adult"]
@@ -47,6 +47,12 @@ class AnswerIn(BaseModel):
 
 class AnswersIn(BaseModel):
     answers: list[AnswerIn] = Field(max_length=20)
+
+
+class FeedbackIn(BaseModel):
+    helpful: bool
+    reason: Literal["wrong_match", "unsafe", "unclear", "other"] | None = None
+    comment: str | None = Field(default=None, max_length=1000)
 
 
 def _consented(db: Session, user: User, kind: str) -> bool:
@@ -102,11 +108,31 @@ def _ingest_text(db: Session, a: Assessment, text: str) -> dict:
             "llm_note": None if llm else "Extraction used the deterministic local lexicon (no external AI)."}
 
 
+def _latest_result(a: Assessment) -> AssessmentResult | None:
+    return max(a.results, key=lambda r: r.created_at) if a.results else None
+
+
+def _candidate_codes(facts, profiles, latest: AssessmentResult | None) -> list[str] | None:
+    """When a result was inconclusive, focus follow-up questions on the closest profiles."""
+    if latest is None or latest.outcome != "insufficient_information" or not profiles:
+        return None
+    scored = sorted((matching.score_condition(facts, p) for p in profiles), key=lambda m: -m.score)
+    return [m.condition_code for m in scored[:3]]
+
+
+def _resume_questions(db: Session, a: Assessment, facts) -> list[dict]:
+    profiles = load_profiles(db)
+    return select_questions(facts, profiles, set(a.asked_questions),
+                            candidate_codes=_candidate_codes(facts, profiles, _latest_result(a)))
+
+
 def _state(db: Session, a: Assessment, extraction: dict | None = None, token: str | None = None) -> dict:
     db.refresh(a)
     facts = facts_from_assessment(a)
     safety_res = safety.evaluate(facts, load_safety_rules(db))
-    questions = [] if safety_res.is_emergency else select_questions(facts, load_profiles(db), set(a.asked_questions))
+    profiles = load_profiles(db)
+    questions = [] if safety_res.is_emergency else select_questions(
+        facts, profiles, set(a.asked_questions), candidate_codes=_candidate_codes(facts, profiles, _latest_result(a)))
     out = {"id": str(a.id), "status": a.status, "language": a.language, "age_group": a.age_group,
            "symptoms": [_symptom_out(s) for s in a.symptoms], "current_medicines": a.current_medicines,
            "reported_allergies": a.reported_allergies, "contradictions": matching.find_contradictions(facts),
@@ -240,6 +266,35 @@ def _names(codes: list[str]) -> list[dict]:
     return [{"code": c, "name_en": LEXICON[c]["name_en"], "name_my": LEXICON[c]["name_my"]} for c in codes if c in LEXICON]
 
 
+def _medicine_safety(db: Session, a: Assessment) -> dict | None:
+    """Run the deterministic medicine-safety engine over the assessment's own medicines/allergies."""
+    names = [m for m in (a.current_medicines or []) if m.strip()]
+    allergies = [x for x in (a.reported_allergies or []) if x.strip()]
+    if not names and not allergies:
+        return None
+    st = allowed_statuses()
+    meds, unknown = [], []
+    for n in names:
+        norm = ms.normalize(n)
+        m = db.scalar(select(Medicine).where(func.lower(Medicine.generic_name) == norm,
+                                             Medicine.review_status.in_(st)))
+        if m is None:
+            mid = db.scalar(select(MedicineIngredient.medicine_id).where(MedicineIngredient.ingredient_name == norm))
+            m = db.get(Medicine, mid) if mid else None
+        (meds.append(m) if m and m.review_status in st else unknown.append(n))
+    records = [ms.MedRecord(str(m.id), m.generic_name, [i.ingredient_name for i in m.ingredients], m.contraindications,
+                            m.warnings, m.review_status) for m in meds]
+    interactions = [ms.InteractionRecord(i.ingredient_a, i.ingredient_b, i.severity, i.description_en, i.review_status)
+                    for i in db.scalars(select(DrugInteraction).where(DrugInteraction.review_status.in_(st)))]
+    res = ms.check(records, interactions, allergies, unknown)
+    out = res.__dict__.copy()
+    out["medicines"] = [{"id": r.id, "generic_name": r.generic_name} for r in records]
+    if unknown:
+        out["unknown_notice"] = ("No reliable information is available in MediMind for: " + ", ".join(unknown) +
+                                 ". These were NOT checked.")
+    return out
+
+
 LIMITATIONS = [
     "This is not a diagnosis. Only a qualified healthcare professional can diagnose a condition.",
     "The Symptom Similarity Score shows how closely your reported symptoms resemble a condition profile in MediMind's limited knowledge base. It is NOT the probability that you have the condition.",
@@ -249,21 +304,32 @@ LIMITATIONS = [
 
 
 @router.post("/{assessment_id}/analyze")
-def analyze(assessment_id: uuid.UUID, db: Session = Depends(get_db), user: User | None = Depends(optional_user),
-            x_assessment_token: str | None = Header(default=None)):
+def analyze(assessment_id: uuid.UUID, refresh: bool = Query(False), db: Session = Depends(get_db),
+            user: User | None = Depends(optional_user), x_assessment_token: str | None = Header(default=None)):
     a = get_assessment_for_caller(assessment_id, db, user, x_assessment_token)
     s = get_settings()
     facts = facts_from_assessment(a)
-    safety_res = safety.evaluate(facts, load_safety_rules(db))
     versions = {"safety": safety.ENGINE_VERSION, "matching": matching.ENGINE_VERSION,
                 "referral": referral.load_rules()["version"]}
+    fingerprint = facts_fingerprint(a, facts, versions)
+
+    # Idempotent by default: the same facts + engine versions return the stored result instead of
+    # appending a duplicate row. `?refresh=true` forces a re-run after a content/rule update.
+    latest = _latest_result(a)
+    if latest is not None and latest.facts_hash == fingerprint and not refresh:
+        questions = _resume_questions(db, a, facts) if latest.outcome == "insufficient_information" else []
+        return _result_out(latest, s.emergency_contact_list, next_questions=questions)
+
+    safety_res = safety.evaluate(facts, load_safety_rules(db))
     unreviewed_safety = any(t.rule_review_status != "approved" for t in safety_res.triggers)
+    medicine_safety = None
 
     if safety_res.is_emergency:
         ref = referral.decide(facts, safety_res, None, False)
         res = AssessmentResult(outcome="emergency", safety=safety_res.to_dict(), matches=[], referral=ref.to_dict(),
                                limitations=["Condition matching was stopped because a possible emergency warning sign was reported."],
-                               engine_versions=versions, uses_unreviewed_content=unreviewed_safety)
+                               engine_versions=versions, uses_unreviewed_content=unreviewed_safety,
+                               facts_hash=fingerprint)
         a.status = "emergency"
     else:
         profiles = load_profiles(db)
@@ -288,24 +354,31 @@ def analyze(assessment_id: uuid.UUID, db: Session = Depends(get_db), user: User 
                 "references": _sources(db, c.source_ids), "review_status": c.review_status, "is_demo": c.is_demo,
                 "why_professional": "A professional can examine you, consider your history, and run tests if needed — things this tool cannot do.",
             })
-        uses_unreviewed = unreviewed_safety or any(m["review_status"] != "approved" for m in matches_out)
+        medicine_safety = _medicine_safety(db, a)
+        uses_unreviewed = (unreviewed_safety or any(m["review_status"] != "approved" for m in matches_out)
+                           or bool(medicine_safety and medicine_safety.get("uses_unreviewed_data")))
         res = AssessmentResult(outcome=mres.outcome, safety=safety_res.to_dict(), matches=matches_out,
                                referral={**ref.to_dict(), "message": mres.message, "contradictions": mres.contradictions},
-                               limitations=LIMITATIONS, engine_versions=versions, uses_unreviewed_content=uses_unreviewed)
+                               limitations=LIMITATIONS, engine_versions=versions, uses_unreviewed_content=uses_unreviewed,
+                               facts_hash=fingerprint, medicine_safety=medicine_safety)
         a.status = "completed" if mres.outcome == "ranked" else "collecting"
     a.results.append(res)
     a.referrals.append(Referral(category=res.referral["category"], rule_ids=res.referral["rule_ids"]))
     audit(db, "assessment.analyze", user, "assessment", a.id, outcome=res.outcome)
     db.commit()
-    return _result_out(res, s.emergency_contact_list)
+    questions = _resume_questions(db, a, facts) if res.outcome == "insufficient_information" else []
+    return _result_out(res, s.emergency_contact_list, next_questions=questions)
 
 
-def _result_out(res: AssessmentResult, contacts: list[dict]) -> dict:
+def _result_out(res: AssessmentResult, contacts: list[dict], *, stale: bool = False,
+                next_questions: list[dict] | None = None) -> dict:
     return {"id": str(res.id), "outcome": res.outcome, "safety": res.safety, "matches": res.matches,
             "referral": res.referral, "limitations": res.limitations, "engine_versions": res.engine_versions,
             "uses_unreviewed_content": res.uses_unreviewed_content,
             "unreviewed_notice": ("This result uses DRAFT medical content that has not been clinically reviewed. "
                                   "Development use only.") if res.uses_unreviewed_content else None,
+            "medicine_safety": res.medicine_safety,
+            "stale": stale, "next_questions": next_questions or [],
             "emergency_contacts": contacts, "created_at": res.created_at.isoformat() if res.created_at else None,
             "insufficient_message": matching.INSUFFICIENT_MESSAGE if res.outcome == "insufficient_information" else None}
 
@@ -316,8 +389,32 @@ def results(assessment_id: uuid.UUID, db: Session = Depends(get_db), user: User 
     a = get_assessment_for_caller(assessment_id, db, user, x_assessment_token)
     if not a.results:
         raise HTTPException(404, "No results yet. Call /analyze first.")
-    latest = max(a.results, key=lambda r: r.created_at)
-    return _result_out(latest, get_settings().emergency_contact_list)
+    latest = _latest_result(a)
+    facts = facts_from_assessment(a)
+    versions = {"safety": safety.ENGINE_VERSION, "matching": matching.ENGINE_VERSION,
+                "referral": referral.load_rules()["version"]}
+    stale = latest.facts_hash != facts_fingerprint(a, facts, versions)
+    questions = _resume_questions(db, a, facts) if latest.outcome == "insufficient_information" else []
+    return _result_out(latest, get_settings().emergency_contact_list, stale=stale, next_questions=questions)
+
+
+@router.post("/{assessment_id}/feedback", status_code=201)
+def submit_feedback(assessment_id: uuid.UUID, body: FeedbackIn, db: Session = Depends(get_db),
+                    user: User | None = Depends(optional_user), x_assessment_token: str | None = Header(default=None)):
+    """Record whether a result was useful. Feedback never changes clinical logic automatically;
+    reviewers use it to find bad matches or unclear/safety-problematic results."""
+    a = get_assessment_for_caller(assessment_id, db, user, x_assessment_token)
+    latest = _latest_result(a)
+    fb = AssessmentFeedback(assessment_id=a.id, result_id=latest.id if latest else None, user_id=a.user_id,
+                            helpful=body.helpful, reason=body.reason,
+                            comment=body.comment.strip()[:1000] if body.comment and body.comment.strip() else None,
+                            outcome=latest.outcome if latest else None,
+                            engine_versions=latest.engine_versions if latest else {})
+    db.add(fb)
+    # Audit entries never contain health information or the free-text comment.
+    audit(db, "assessment.feedback", user, "assessment", a.id, helpful=body.helpful, reason=body.reason)
+    db.commit()
+    return {"id": str(fb.id), "recorded": True}
 
 
 REF_LABELS = {"self_care": ("General self-care information", "ကိုယ်တိုင်ဂရုစိုက်ခြင်း အချက်အလက်"),
@@ -356,6 +453,18 @@ def report(assessment_id: uuid.UUID, lang: Literal["en", "my", "both"] = Query("
                      f"(matching: {', '.join(x['name_en'] for x in m['matching_symptoms'])})")
     else:
         L += [matching.INSUFFICIENT_MESSAGE]
+    if r.medicine_safety:
+        m = r.medicine_safety
+        L += ["", "## Medicine safety check"]
+        for x in m.get("interactions", []):
+            L.append(f"- Interaction ({x['severity']}): {x['medicines'][0]} + {x['medicines'][1]} — {x['description']}")
+        for x in m.get("allergy_conflicts", []):
+            L.append(f"- Allergy conflict: {x['medicine']} contains {x['ingredient']}")
+        for x in m.get("duplicate_ingredients", []):
+            L.append(f"- Same ingredient ({x['ingredient']}) in: {', '.join(x['medicines'])}")
+        if m.get("unknown_medicines"):
+            L.append("- NOT checked (no reliable information): " + ", ".join(m["unknown_medicines"]))
+        L.append(f"- {m.get('notice', '')}")
     L += ["", "## Limitations"] + [f"- {x}" for x in r.limitations]
     L += ["", f"Engine versions: {r.engine_versions}"]
     return "\n".join(L)

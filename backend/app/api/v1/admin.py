@@ -15,8 +15,9 @@ from sqlalchemy.orm import Session
 from app.api.deps import audit, require_roles
 from app.db.session import get_db
 from app.engines import safety
-from app.models import (AuditLog, Condition, ConditionSymptom, DrugInteraction, HealthcareFacility, MedicalContentReview,
-                        MedicalDocument, MedicalSource, Medicine, SafetyRule, SafetyRuleVersion, Symptom, User)
+from app.models import (AssessmentFeedback, AuditLog, Condition, ConditionSymptom, DrugInteraction, HealthcareFacility,
+                        MedicalContentReview, MedicalDocument, MedicalSource, Medicine, SafetyRule, SafetyRuleVersion,
+                        Symptom, User)
 from app.services import load_safety_rules
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -183,6 +184,16 @@ def review_history(entity: str, entity_id: str, db: Session = Depends(get_db), _
                                                          MedicalContentReview.entity_id == entity_id).order_by(MedicalContentReview.created_at))
     return [{"action": r.action, "version": r.entity_version, "actor_id": str(r.actor_id) if r.actor_id else None,
              "comment": r.comment, "at": r.created_at.isoformat()} for r in rows]
+
+
+@router.get("/feedback")
+def feedback_list(limit: int = Query(50, le=200), offset: int = 0, db: Session = Depends(get_db),
+                  _: User = Depends(staff)):
+    rows = db.scalars(select(AssessmentFeedback).order_by(AssessmentFeedback.created_at.desc())
+                      .limit(limit).offset(offset))
+    return [{"id": str(f.id), "assessment_id": str(f.assessment_id), "helpful": f.helpful, "reason": f.reason,
+             "comment": f.comment, "outcome": f.outcome, "engine_versions": f.engine_versions,
+             "at": f.created_at.isoformat()} for f in rows]
 
 
 # ---------- Safety rules ----------

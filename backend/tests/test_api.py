@@ -184,6 +184,54 @@ def test_signup_validation(client):
     assert client.post(f"{API}/auth/login", json={"email": "dup@example.com", "password": "wrong-password"}).status_code == 401
 
 
+def test_analyze_is_idempotent_and_marks_stale_after_change(client):
+    d, h = start(client, "runny nose, sneezing and a sore throat since yesterday", age_group="adult")
+    first = client.post(f"{API}/assessments/{d['id']}/analyze", headers=h).json()
+    second = client.post(f"{API}/assessments/{d['id']}/analyze", headers=h).json()
+    assert first["id"] == second["id"], "re-analyzing unchanged facts must not create a new result"
+    assert client.get(f"{API}/assessments/{d['id']}/results", headers=h).json()["stale"] is False
+
+    client.post(f"{API}/assessments/{d['id']}/symptoms", headers=h,
+                json={"corrections": [{"code": "fever", "present": True, "severity": "mild"}]})
+    stale = client.get(f"{API}/assessments/{d['id']}/results", headers=h).json()
+    assert stale["stale"] is True
+    refreshed = client.post(f"{API}/assessments/{d['id']}/analyze", headers=h).json()
+    assert refreshed["id"] != first["id"]
+
+
+def test_insufficient_result_offers_resume_questions(client):
+    d, h = start(client, "I feel dizzy and tired")
+    res = client.post(f"{API}/assessments/{d['id']}/analyze", headers=h).json()
+    assert res["outcome"] == "insufficient_information"
+    assert res["next_questions"], "an inconclusive result must offer follow-up questions in the same assessment"
+    assert client.get(f"{API}/assessments/{d['id']}/results", headers=h).json()["next_questions"]
+
+
+def test_medicine_safety_is_embedded_in_assessment_result(client):
+    d, h = start(client, "runny nose, sneezing and a sore throat since yesterday", age_group="adult")
+    client.post(f"{API}/assessments/{d['id']}/symptoms", headers=h,
+                json={"current_medicines": ["ibuprofen", "warfarin"], "reported_allergies": ["ibuprofen"]})
+    res = client.post(f"{API}/assessments/{d['id']}/analyze", headers=h).json()
+    assert res["medicine_safety"]["interactions"][0]["severity"] == "major"
+    assert res["medicine_safety"]["allergy_conflicts"][0]["medicine"] == "ibuprofen"
+    rep = client.get(f"{API}/assessments/{d['id']}/report", headers=h)
+    assert "Medicine safety check" in rep.text and "Allergy conflict" in rep.text
+
+
+def test_feedback_is_recorded_and_staff_can_review(client):
+    d, h = start(client, "headache")
+    client.post(f"{API}/assessments/{d['id']}/analyze", headers=h)
+    assert client.post(f"{API}/assessments/{d['id']}/feedback", json={"helpful": True},
+                       headers={"X-Assessment-Token": "wrong"}).status_code == 404
+    r = client.post(f"{API}/assessments/{d['id']}/feedback", headers=h,
+                    json={"helpful": False, "reason": "wrong_match", "comment": "This does not match my symptoms."})
+    assert r.status_code == 201 and r.json()["recorded"] is True
+    assert client.get(f"{API}/admin/feedback").status_code == 401
+    admin_h, _ = make_user(client, "feedback-admin@example.com", role="admin")
+    items = client.get(f"{API}/admin/feedback", headers=admin_h).json()
+    assert any(x["assessment_id"] == d["id"] and x["reason"] == "wrong_match" for x in items)
+
+
 def test_retention_purge(db):
     from datetime import datetime, timedelta, timezone
     from app.models import Assessment

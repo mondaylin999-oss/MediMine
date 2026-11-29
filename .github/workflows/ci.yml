@@ -9,6 +9,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements-dev.txt
+      - run: alembic upgrade head
+        env:
+          DATABASE_URL: sqlite:///./ci-migrations.db
       - run: pytest
   frontend:
     runs-on: ubuntu-latest

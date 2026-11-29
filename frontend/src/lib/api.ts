@@ -50,7 +50,14 @@ export type Match = { condition_code: string; name_en: string; name_my: string |
   score: number; score_label: string; score_breakdown: { coverage: number; explained: number; denial_penalty: number; formula: string };
   matching_symptoms: Named[]; denied_symptoms: Named[]; unexplained_symptoms: Named[]; missing_key_symptoms: Named[]; missing_other_symptoms: Named[];
   other_possible_explanations: string[]; next_steps_en: string | null; next_steps_my: string | null; references: Ref[]; review_status: string; is_demo: boolean; why_professional: string };
+export type MedicineSafety = { interactions: { medicines: string[]; ingredients: string[]; severity: string; description: string; review_status: string }[];
+  allergy_conflicts: { medicine_id: string; medicine: string; ingredient: string }[];
+  duplicate_ingredients: { ingredient: string; medicines: string[] }[];
+  unknown_medicines: string[]; contraindications: { medicine_id: string; medicine: string; items: string[] }[];
+  uses_unreviewed_data: boolean; engine_version: string; notice: string;
+  medicines: { id: string; generic_name: string }[]; unknown_notice?: string };
 export type Result = { id: string; outcome: "emergency" | "insufficient_information" | "contradictory" | "ranked"; safety: Safety; matches: Match[];
   referral: { category: string; rule_ids: string[]; message?: string | null; contradictions?: string[] }; limitations: string[];
   uses_unreviewed_content: boolean; unreviewed_notice: string | null; emergency_contacts: { label: string; number: string; region?: string }[];
-  engine_versions: Record<string, string>; insufficient_message: string | null };
+  engine_versions: Record<string, string>; insufficient_message: string | null;
+  medicine_safety: MedicineSafety | null; stale: boolean; next_questions: Question[] };

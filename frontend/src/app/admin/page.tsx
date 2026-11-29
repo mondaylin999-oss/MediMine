@@ -10,9 +10,11 @@ import { useI18n } from "@/lib/i18n";
 function Inner() {
   const { t } = useI18n(); const { token, user } = useAuth();
   const [rules, setRules] = useState<any[] | null>(null); const [ev, setEv] = useState<any>(null); const [logs, setLogs] = useState<any[]>([]);
-  const [users, setUsers] = useState<any[]>([]); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
+  const [users, setUsers] = useState<any[]>([]); const [feedback, setFeedback] = useState<any[]>([]);
+  const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   useEffect(() => {
     api<any[]>("/admin/safety-rules", { token }).then(setRules).catch((e) => setErr(e.message));
+    api<any[]>("/admin/feedback?limit=20", { token }).then(setFeedback).catch(() => {});
     if (user?.role === "admin") { api<any[]>("/admin/audit-logs?limit=20", { token }).then(setLogs).catch(() => {}); api<any[]>("/admin/users", { token }).then(setUsers).catch(() => {}); }
   }, [token, user]);
   async function runEval() { setBusy(true); try { setEv(await api("/admin/evaluations/safety", { method: "POST", token })); } catch (e: any) { setErr(e.message); } finally { setBusy(false); } }
@@ -30,6 +32,18 @@ function Inner() {
       <tbody>{rules.map((r) => { const v = r.versions.find((x: any) => x.version === r.current_version); return (<tr key={r.id} className="border-t border-ink-100">
         <td className="py-2 font-mono text-xs">{r.code}</td><td><Badge tone={r.level === "emergency" ? "danger" : "warn"}>{r.level}</Badge></td><td>v{r.current_version}</td>
         <td><Badge tone={v?.review_status === "approved" ? "teal" : "warn"}>{v?.review_status}</Badge></td></tr>); })}</tbody></table>)}</Card>
+    <Card><h2 className="h2 mb-3">User feedback</h2>
+      {feedback.length === 0 ? <p className="text-sm text-ink-600">No feedback yet.</p> : (
+        <ul className="divide-y divide-ink-100 text-sm">{feedback.map((f) => (<li key={f.id} className="py-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={f.helpful ? "teal" : "warn"}>{f.helpful ? "Helpful" : "Not helpful"}</Badge>
+            {f.reason && <span className="text-xs text-ink-500">{f.reason}</span>}
+            {f.outcome && <span className="text-xs text-ink-400">{f.outcome}</span>}
+            <span className="text-xs text-ink-400">{f.at.slice(0, 19)}</span>
+          </div>
+          {f.comment && <p className="mt-1 text-ink-700">{f.comment}</p>}
+        </li>))}</ul>)}
+    </Card>
     {user?.role === "admin" && (<>
       <Card><h2 className="h2 mb-3">{t.admin.users}</h2><ul className="divide-y divide-ink-100 text-sm">{users.map((u) => (<li key={u.id} className="flex items-center justify-between py-2">
         <span>{u.email}</span><select aria-label="role" className="input w-36" value={u.role} onChange={(e) => setRole(u.id, e.target.value)}>

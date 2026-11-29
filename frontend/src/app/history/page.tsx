@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import RequireAuth from "@/components/RequireAuth";
 import { Badge, Button, Card, EmptyState, ErrorState, PageHeader, Spinner } from "@/components/ui";
@@ -25,6 +26,7 @@ function Inner() {
         <p className="text-sm text-ink-600">{a.symptoms.filter((s: any) => s.present).map((s: any) => `${s.code.replace(/_/g, " ")}${s.severity ? ` (${(t.severity as any)[s.severity]})` : ""}`).join(", ")}</p>
         {a.top_match && <p className="text-sm">{t.results.possible}: {a.top_match}</p>}</div>
         <div className="flex items-center gap-2">{a.referral && <Badge tone={a.referral === "emergency" ? "danger" : "brand"}>{(t.referral as any)[a.referral]}</Badge>}
+          <Link href={`/check/${a.id}/results`} className="text-sm font-medium text-brand-700">{t.history.open}</Link>
           <Button size="sm" variant="ghost" onClick={() => del(a.id)}>{t.common.delete}</Button></div></div></Card>))}</div>)}
   </>);
 }

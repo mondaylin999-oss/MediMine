@@ -219,6 +219,7 @@ class Assessment(Timestamped, Base):
     answers: Mapped[list["AssessmentAnswer"]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
     results: Mapped[list["AssessmentResult"]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
     referrals: Mapped[list["Referral"]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
+    feedback: Mapped[list["AssessmentFeedback"]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
 
 
 class AssessmentSymptom(Timestamped, Base):
@@ -257,6 +258,23 @@ class AssessmentResult(Base):
     limitations: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
     engine_versions: Mapped[dict] = mapped_column(JSON, nullable=False)
     uses_unreviewed_content: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    facts_hash: Mapped[str | None] = mapped_column(String(64), index=True)
+    medicine_safety: Mapped[dict | None] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class AssessmentFeedback(Base):
+    """User feedback on a result. Never used to change clinical logic automatically; reviewed by staff."""
+    __tablename__ = "assessment_feedback"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uid)
+    assessment_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True)
+    result_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("assessment_results.id", ondelete="SET NULL"), index=True)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    helpful: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    reason: Mapped[str | None] = mapped_column(String(40))  # wrong_match | unsafe | unclear | other
+    comment: Mapped[str | None] = mapped_column(Text)
+    outcome: Mapped[str | None] = mapped_column(String(30))
+    engine_versions: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
 
