@@ -8,7 +8,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   const { t } = useI18n();
   // Log the error type and digest only: messages can echo reported symptoms into the console.
   useEffect(() => { console.error("Page error:", error.name, error.digest ?? "(no digest)"); }, [error]);
-  return (<Card className="mx-auto max-w-md py-10 text-center">
+  return (<Card className="animate-popIn mx-auto max-w-md py-10 text-center">
     <h1 className="h1">{t.errors.genericTitle}</h1>
     <p className="mt-2 text-sm text-ink-600">{t.errors.genericBody}</p>
     <div className="mt-6 flex flex-wrap justify-center gap-2">

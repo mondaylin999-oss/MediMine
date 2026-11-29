@@ -8,7 +8,7 @@ export default function Footer() {
     <div className="container-page grid gap-4 py-8 text-sm text-ink-500 sm:grid-cols-2">
       <div><p className="font-medium text-ink-800">{t.brand.name}</p><p>{t.disclaimer.short}</p><p className="mt-1">{t.disclaimer.emergency}</p></div>
       <div className="flex flex-wrap gap-4 sm:justify-end">
-        <Link href="/sources">{t.common.sources}</Link><Link href="/settings">{t.nav.settings}</Link>
+        <Link href="/sources" className="transition-colors hover:text-ink-800">{t.common.sources}</Link><Link href="/settings" className="transition-colors hover:text-ink-800">{t.nav.settings}</Link>
       </div>
     </div></footer>);
 }

@@ -3,8 +3,16 @@
 @tailwind utilities;
 
 :root { color-scheme: light; }
-html { -webkit-text-size-adjust: 100%; }
-body { @apply bg-ink-50 text-ink-900 antialiased; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  @apply bg-ink-50 text-ink-900 antialiased;
+  background-image:
+    radial-gradient(56rem 30rem at 8% -14%, #e6f4fa 0%, transparent 62%),
+    radial-gradient(44rem 26rem at 98% -6%, #e6f7f1 0%, transparent 58%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+::selection { background: #a9d7ea; color: #123a4f; }
 :lang(my) { line-height: 1.85; }
 *:focus-visible { @apply outline-none ring-2 ring-brand-500 ring-offset-2; }
 
@@ -14,5 +22,16 @@ body { @apply bg-ink-50 text-ink-900 antialiased; }
   .h2 { @apply text-lg font-semibold text-ink-900; }
   .muted { @apply text-sm text-ink-500; }
   .label { @apply mb-1 block text-sm font-medium text-ink-700; }
-  .input { @apply w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-ink-900 placeholder:text-ink-400 focus:border-brand-500; }
+  .input { @apply w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-ink-900 placeholder:text-ink-400 transition-shadow duration-150 focus:border-brand-500; }
+}
+
+/* Calm fallback for anyone who asks their OS to reduce motion: content appears, nothing slides. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
 }

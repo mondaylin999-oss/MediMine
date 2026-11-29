@@ -5,7 +5,7 @@ import { useI18n } from "@/lib/i18n";
 
 export default function NotFound() {
   const { t } = useI18n();
-  return (<Card className="mx-auto max-w-md py-10 text-center">
+  return (<Card className="animate-popIn mx-auto max-w-md py-10 text-center">
     <p className="text-4xl font-semibold text-ink-300" aria-hidden>404</p>
     <h1 className="h1 mt-3">{t.errors.notFoundTitle}</h1>
     <p className="mt-2 text-sm text-ink-600">{t.errors.notFoundBody}</p>
