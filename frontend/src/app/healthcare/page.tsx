@@ -1,7 +1,8 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { Badge, Button, Card, EmptyState, ErrorState, Notice, PageHeader, Spinner } from "@/components/ui";
+import { Badge, Button, Card, EmptyState, ErrorState, Notice, PageHeader } from "@/components/ui";
+import { ListSkeleton } from "@/components/skeleton";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
@@ -40,7 +41,7 @@ function Finder() {
           <Button type="submit" variant="secondary" disabled={busy || place.length < 2}>{t.common.search}</Button></form></div>
     </Card>
     {err && <ErrorState message={err} />}
-    {busy && <Spinner label={t.common.loading} />}
+    {busy && <ListSkeleton label={t.common.loading} count={2} />}
     {data && (<div className="grid gap-6 lg:grid-cols-2">
       <div className="space-y-3">
         {data.message && <Notice>{data.message}</Notice>}

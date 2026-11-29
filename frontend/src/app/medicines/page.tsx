@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Badge, Card, EmptyState, ErrorState, LinkButton, Notice, PageHeader, Spinner } from "@/components/ui";
+import { Badge, Card, EmptyState, ErrorState, LinkButton, Notice, PageHeader } from "@/components/ui";
+import { CardGridSkeleton } from "@/components/skeleton";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
@@ -12,7 +13,7 @@ export default function Medicines() {
     <PageHeader title={t.meds.title} sub={t.meds.noDose}><LinkButton href="/medicines/interactions" variant="secondary">{t.meds.interactions}</LinkButton></PageHeader>
     <input className="input max-w-xl" type="search" aria-label={t.common.search} placeholder={t.meds.searchPh} value={q} onChange={(e) => setQ(e.target.value)} />
     {err && <ErrorState message={err} />}
-    {!data ? <Spinner label={t.common.loading} /> : data.items.length === 0 ? <EmptyState>{data.message}</EmptyState> : (
+    {!data ? <CardGridSkeleton label={t.common.loading} /> : data.items.length === 0 ? <EmptyState>{data.message}</EmptyState> : (
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{data.items.map((m: any) => (
         <Link key={m.id} href={`/medicines/${m.id}`}><Card className="h-full transition hover:border-brand-200">
           <div className="flex items-start justify-between gap-2"><h2 className="h2 capitalize">{m.generic_name}</h2>{m.review_status !== "approved" && <Badge tone="warn">Draft</Badge>}</div>

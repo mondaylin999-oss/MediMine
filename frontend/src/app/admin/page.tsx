@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import RequireAuth from "@/components/RequireAuth";
-import { Badge, Button, Card, ErrorState, PageHeader, Spinner } from "@/components/ui";
+import { Badge, Button, Card, ErrorState, PageHeader } from "@/components/ui";
+import { TableSkeleton } from "@/components/skeleton";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -28,7 +29,7 @@ function Inner() {
         <p className="text-warn-700">{ev.note}</p>
         <ul className="max-h-64 overflow-auto rounded border border-ink-100">{ev.results.map((r: any) => (<li key={r.id} className="flex justify-between border-b border-ink-50 px-3 py-1">
           <span>{r.id}</span><span className={r.pass ? "text-teal-700" : "text-danger-700"}>{r.expected} → {r.actual}</span></li>))}</ul></div>)}</Card>
-    <Card><h2 className="h2 mb-3">{t.admin.rules}</h2>{!rules ? <Spinner /> : (<table className="w-full text-left text-sm"><thead className="text-ink-500"><tr><th className="py-2">Code</th><th>Level</th><th>Active version</th><th>Status</th></tr></thead>
+    <Card><h2 className="h2 mb-3">{t.admin.rules}</h2>{!rules ? <TableSkeleton label={t.common.loading} /> : (<table className="w-full text-left text-sm"><thead className="text-ink-500"><tr><th className="py-2">Code</th><th>Level</th><th>Active version</th><th>Status</th></tr></thead>
       <tbody>{rules.map((r) => { const v = r.versions.find((x: any) => x.version === r.current_version); return (<tr key={r.id} className="border-t border-ink-100">
         <td className="py-2 font-mono text-xs">{r.code}</td><td><Badge tone={r.level === "emergency" ? "danger" : "warn"}>{r.level}</Badge></td><td>v{r.current_version}</td>
         <td><Badge tone={v?.review_status === "approved" ? "teal" : "warn"}>{v?.review_status}</Badge></td></tr>); })}</tbody></table>)}</Card>

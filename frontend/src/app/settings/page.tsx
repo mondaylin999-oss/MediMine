@@ -2,7 +2,8 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import RequireAuth from "@/components/RequireAuth";
-import { Button, Card, PageHeader, Spinner } from "@/components/ui";
+import { Button, Card, PageHeader } from "@/components/ui";
+import { FormSkeleton } from "@/components/skeleton";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { type Lang, useI18n } from "@/lib/i18n";
@@ -20,7 +21,7 @@ function Inner() {
     const a = document.createElement("a"); a.href = url; a.download = "medimind-my-data.json"; a.click(); URL.revokeObjectURL(url);
   }
   async function deleteAccount() { if (!confirm(t.settings.confirmDeleteAccount)) return; await api("/me", { method: "DELETE", token }); logout(); r.push("/"); }
-  if (!p) return <Spinner label={t.common.loading} />;
+  if (!p) return <FormSkeleton label={t.common.loading} />;
   return (<div className="mx-auto max-w-2xl space-y-4">
     <PageHeader title={t.settings.title} />
     <Card className="grid gap-4 sm:grid-cols-2">

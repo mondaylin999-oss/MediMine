@@ -2,7 +2,8 @@
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import EmergencyPanel from "@/components/EmergencyPanel";
-import { Button, Card, ErrorState, PageHeader, Spinner, Steps } from "@/components/ui";
+import { Button, Card, ErrorState, PageHeader, Steps } from "@/components/ui";
+import { ListSkeleton } from "@/components/skeleton";
 import { api, assessmentTokens, type AssessmentState, type Question } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -28,7 +29,7 @@ export default function Questions() {
   const label = (q: Question, o: string) => (q.key === "age_group" ? (t.age as any)[o] : (t.severity as any)[o] ?? (t.progression as any)[o] ?? o);
 
   if (err && !state) return <ErrorState message={err} onRetry={load} retryLabel={t.common.retry} />;
-  if (!state) return <Spinner label={t.common.loading} />;
+  if (!state) return <ListSkeleton label={t.common.loading} count={2} />;
   return (<div className="mx-auto max-w-2xl">
     <PageHeader title={t.check.questionsTitle} sub={t.check.questionsSub} />
     <Steps steps={[t.check.step1, t.check.step2, t.check.step3, t.check.step4]} current={2} />

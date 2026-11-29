@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import RequireAuth from "@/components/RequireAuth";
-import { Badge, Button, Card, EmptyState, ErrorState, PageHeader, Spinner } from "@/components/ui";
+import { Badge, Button, Card, EmptyState, ErrorState, PageHeader } from "@/components/ui";
+import { ListSkeleton } from "@/components/skeleton";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -17,7 +18,7 @@ function Inner() {
     await api(id ? `/history/${id}` : "/history", { method: "DELETE", token }); load();
   }
   if (err) return <ErrorState message={err} onRetry={load} />;
-  if (!items) return <Spinner label={t.common.loading} />;
+  if (!items) return <ListSkeleton label={t.common.loading} count={4} />;
   return (<>
     <PageHeader title={t.history.title}>{items.length > 0 && <Button variant="danger" onClick={() => del()}>{t.history.deleteAll}</Button>}</PageHeader>
     {items.length === 0 ? <EmptyState>{t.history.empty}</EmptyState> : (<div className="space-y-3">{items.map((a) => (<Card key={a.id}>

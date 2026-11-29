@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Badge, Card, PageHeader, Spinner } from "@/components/ui";
+import { Badge, Card, PageHeader } from "@/components/ui";
+import { CardGridSkeleton } from "@/components/skeleton";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
 export default function SourceList() {
   const { t } = useI18n(); const [s, setS] = useState<any[] | null>(null);
   useEffect(() => { api<any[]>("/sources").then(setS).catch(() => setS([])); }, []);
-  if (!s) return <Spinner label={t.common.loading} />;
+  if (!s) return <CardGridSkeleton label={t.common.loading} count={4} />;
   return (<div className="grid gap-3 sm:grid-cols-2">{s.map((x) => (<Card key={x.id}>
     <div className="flex items-start justify-between gap-2"><div><p className="text-xs uppercase tracking-wide text-ink-500">{x.organization}</p>
       <h2 className="font-medium">{x.url ? <a className="text-brand-700 underline" href={x.url} target="_blank" rel="noreferrer">{x.title}</a> : x.title}</h2></div>

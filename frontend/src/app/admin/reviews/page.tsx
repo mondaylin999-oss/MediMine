@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import RequireAuth from "@/components/RequireAuth";
-import { Badge, Button, Card, EmptyState, ErrorState, PageHeader, Spinner } from "@/components/ui";
+import { Badge, Button, Card, EmptyState, ErrorState, PageHeader } from "@/components/ui";
+import { ListSkeleton } from "@/components/skeleton";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -21,7 +22,7 @@ function Inner() {
   return (<div className="space-y-4"><PageHeader title={t.admin.queue} sub="Unreviewed medical content must not silently become approved guidance. You cannot approve changes you made." />
     <div className="flex gap-2">{["draft", "in_review", "approved", "rejected"].map((s) => (<Button key={s} size="sm" variant={s === status ? "primary" : "secondary"} onClick={() => setStatus(s)}>{s}</Button>))}</div>
     {err && <ErrorState message={err} />}
-    {!q ? <Spinner /> : q.items.length === 0 ? <EmptyState>{t.common.none}</EmptyState> : (<div className="space-y-2">{q.items.map((it: any) => (<Card key={`${it.entity}-${it.id}`} className="p-4">
+    {!q ? <ListSkeleton label={t.common.loading} /> : q.items.length === 0 ? <EmptyState>{t.common.none}</EmptyState> : (<div className="space-y-2">{q.items.map((it: any) => (<Card key={`${it.entity}-${it.id}`} className="p-4">
       <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2"><Badge>{it.entity}</Badge><span className="font-medium">{it.label}</span>
         {it.version && <span className="text-xs text-ink-500">v{it.version}</span>}{it.is_demo && <Badge tone="warn">{t.common.demo}</Badge>}</div>
         <div className="flex flex-wrap gap-2">{status === "draft" && <Button size="sm" variant="secondary" onClick={() => act(it, "submit")}>{t.admin.submit}</Button>}
