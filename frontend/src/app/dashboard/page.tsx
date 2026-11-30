@@ -28,7 +28,7 @@ function Inner() {
         <Link href="/history" className="mt-4 inline-block text-sm font-medium text-brand-700">{t.nav.history} →</Link></Card>
       <Card><h2 className="h2 mb-4">{t.dashboard.quick}</h2><div className="flex flex-col gap-2">
         <LinkButton href="/check">{t.nav.check}</LinkButton><LinkButton href="/medicines" variant="secondary">{t.nav.medicines}</LinkButton>
-        <LinkButton href="/healthcare" variant="secondary">{t.nav.finder}</LinkButton><LinkButton href="/settings" variant="ghost">{t.nav.settings}</LinkButton></div></Card>
+        <LinkButton href="/settings" variant="ghost">{t.nav.settings}</LinkButton></div></Card>
     </div></>);
 }
 export default function Dashboard() { return <RequireAuth><Inner /></RequireAuth>; }

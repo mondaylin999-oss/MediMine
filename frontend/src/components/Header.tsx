@@ -25,7 +25,7 @@ export default function Header() {
 
   const links = [
     { href: "/check", label: t.nav.check }, { href: "/medicines", label: t.nav.medicines },
-    { href: "/healthcare", label: t.nav.finder }, { href: "/assistant", label: t.nav.assistant },
+    { href: "/assistant", label: t.nav.assistant },
     ...(user ? [{ href: "/history", label: t.nav.history }] : []),
     ...(user && user.role !== "user" ? [{ href: "/admin", label: t.nav.admin }] : []),
   ];

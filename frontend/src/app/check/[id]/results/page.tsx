@@ -125,7 +125,6 @@ export default function Results() {
   if (!res) return (<div className="mx-auto max-w-2xl"><Steps steps={[t.check.step1, t.check.step2, t.check.step3, t.check.step4]} current={3} />
     <Card className="py-12"><div className="flex justify-center"><Spinner label={t.check.analyzing} /></div></Card></div>);
   const cat = res.referral.category;
-  const findCategory = cat === "pharmacist" ? "pharmacy" : cat === "urgent" ? "hospital" : cat === "doctor" ? "clinic" : null;
   return (<div className="mx-auto max-w-3xl space-y-6">
     <PageHeader title={t.results.title} sub={t.disclaimer.short}><div className="flex gap-2">
       <Button variant="secondary" onClick={download}>{t.results.download}</Button><LinkButton href="/check" variant="ghost">{t.results.newCheck}</LinkButton></div></PageHeader>
@@ -134,7 +133,6 @@ export default function Results() {
       <Card className={cat === "urgent" ? "border-warn-600 bg-warn-50" : ""}><p className="muted">{t.results.referral}</p>
         <p className="text-xl font-semibold">{(t.referral as any)[cat]}</p>
         {res.safety.triggers.map((x) => <p key={x.rule_code} className="mt-2 text-warn-700">{x.message_en}</p>)}</Card>
-      {findCategory && <LinkButton href={`/healthcare?category=${findCategory}`} variant="secondary">{t.results.findCare}</LinkButton>}
       {res.outcome === "ranked" ? (<section className="space-y-4"><h2 className="h2">{t.results.possible}</h2>{res.matches.map((m, i) => (<Reveal key={m.condition_code} delay={Math.min(i, 6) * 60}><MatchCard m={m} /></Reveal>))}</section>)
         : (<Card className="space-y-3"><p className="text-lg font-medium">{t.results.insufficient}</p>
           {res.referral.contradictions?.length ? <p className="text-warn-700">{t.check.contradictions} {res.referral.contradictions.join(", ")}</p> : null}

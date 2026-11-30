@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import type { Safety } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
@@ -22,7 +21,6 @@ export default function EmergencyPanel({ safety, contacts = [] }: { safety: Safe
             <a key={c.number} href={`tel:${c.number}`} className="rounded-lg bg-danger-600 px-5 py-3 text-lg font-bold text-white hover:bg-danger-700">{c.label}: {c.number}</a>))}</div>)
             : <p className="font-medium text-danger-800">{t.emergency.noNumber}</p>}
           <p className="text-sm text-danger-700">{t.emergency.notSafe}</p>
-          <Link href="/healthcare?category=hospital" className="inline-block rounded-lg border border-danger-600 bg-white px-4 py-2 font-medium text-danger-700">{t.emergency.findEr}</Link>
           {triggers.some((x) => x.rule_review_status !== "approved") && (<p className="text-xs text-danger-700">{t.emergency.ruleStatus}: {t.common.draft}</p>)}
         </div>
       </div>
