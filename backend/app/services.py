@@ -9,11 +9,31 @@ from app.core.config import get_settings
 from app.engines.matching import ConditionProfile, ProfileItem
 from app.engines.safety import RuleSpec
 from app.engines.types import AssessmentFacts, Observed
-from app.models import Assessment, Condition, ConditionSymptom, SafetyRule
+from app.knowledge.lexicon import LEXICON
+from app.models import Assessment, Condition, ConditionSymptom, SafetyRule, Symptom
 
 
 def allowed_statuses() -> list[str]:
     return ["approved"] + (["draft", "in_review"] if get_settings().allow_unreviewed_content else [])
+
+
+def ensure_symptom_catalog(db: Session) -> int:
+    """Insert lexicon symptom codes that are missing from the reference table.
+
+    `assessment_symptoms.symptom_code` is a foreign key to `symptoms.code` and the extractor only
+    emits lexicon codes, so these rows must exist in every environment. The development seed also
+    writes them, but it is not run in production — without this bootstrap, recording any symptom
+    fails with a foreign-key error.
+    """
+    have = set(db.scalars(select(Symptom.code)))
+    missing = [code for code in LEXICON if code not in have]
+    for code in missing:
+        entry = LEXICON[code]
+        db.add(Symptom(code=code, name_en=entry["name_en"], name_my=entry.get("name_my"),
+                       body_system=entry.get("body_system"), review_status="draft"))
+    if missing:
+        db.commit()
+    return len(missing)
 
 
 def load_profiles(db: Session) -> list[ConditionProfile]:

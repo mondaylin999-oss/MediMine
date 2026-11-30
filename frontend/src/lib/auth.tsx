@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { api } from "./api";
+import { api, warmup } from "./api";
 
 export type User = { id: string; email: string; role: "user" | "reviewer" | "admin"; display_name: string | null; preferred_language: string; store_history: boolean };
 type AuthCtx = { user: User | null; token: string | null; ready: boolean; login: (e: string, p: string) => Promise<void>;
@@ -20,7 +20,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     catch { sessionStorage.removeItem("mm_token"); setToken(null); setUser(null); }
   }, []);
 
-  useEffect(() => { const tk = sessionStorage.getItem("mm_token"); setToken(tk); load(tk).finally(() => setReady(true)); }, [load]);
+  useEffect(() => { warmup(); const tk = sessionStorage.getItem("mm_token"); setToken(tk); load(tk).finally(() => setReady(true)); }, [load]);
 
   const accept = (r: { access_token: string; user: User }) => { sessionStorage.setItem("mm_token", r.access_token); setToken(r.access_token); setUser(r.user); };
   const login = async (email: string, password: string) => accept(await api("/auth/login", { method: "POST", body: { email, password } }));

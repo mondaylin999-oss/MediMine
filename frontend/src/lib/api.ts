@@ -1,3 +1,4 @@
+import { localizeApiError } from "./apiErrors";
 import { dict } from "./dict";
 
 // Typed client for the MediMind FastAPI backend. No secrets live in the frontend.
@@ -5,6 +6,16 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
+}
+
+// The API sleeps when idle on a free host and can take 30s+ to wake, so allow well over that.
+const REQUEST_TIMEOUT_MS = 75_000;
+
+// Wake the API while the first screen is being read, so a cold start does not land on a form submit.
+export function warmup() {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+  fetch(API_URL, { cache: "no-store", signal: ctrl.signal }).catch(() => {}).finally(() => clearTimeout(timer));
 }
 
 const AUTH_ENDPOINTS = ["/auth/login", "/auth/signup"];
@@ -27,7 +38,7 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
   if (opts.token) headers["Authorization"] = `Bearer ${opts.token}`;
   if (opts.assessmentToken) headers["X-Assessment-Token"] = opts.assessmentToken;
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 30000);
+  const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, { method: opts.method ?? "GET", headers, signal: ctrl.signal,
@@ -38,9 +49,9 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
   if (res.status === 204) return undefined as T;
   if (!res.ok) {
     if (res.status === 401 && opts.token) handleUnauthorized(path);
-    let msg = res.statusText;
-    try { const j = await res.json(); msg = typeof j.detail === "string" ? j.detail : msg; } catch {}
-    throw new ApiError(res.status, msg);
+    let detail: unknown;
+    try { detail = (await res.json()).detail; } catch {}
+    throw new ApiError(res.status, localizeApiError(res.status, typeof detail === "string" ? detail : null));
   }
   return (opts.text ? res.text() : res.json()) as Promise<T>;
 }

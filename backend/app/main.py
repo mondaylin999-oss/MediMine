@@ -1,5 +1,6 @@
 import logging
 import time
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -9,15 +10,31 @@ from fastapi.responses import JSONResponse
 from app.api.v1 import admin, assessments, assistant, auth, healthcare, knowledge, medicines, users
 from app.core.config import get_settings
 from app.core.rate_limit import RateLimitMiddleware
+from app.db.session import SessionLocal
+from app.services import ensure_symptom_catalog
 
 log = logging.getLogger("medimind")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
 
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # The symptom catalog is dictionary data bundled with the code and the foreign-key target for
+    # stored assessment symptoms, so it must exist even where the demo seed is never run.
+    try:
+        with SessionLocal() as db:
+            added = ensure_symptom_catalog(db)
+        if added:
+            log.info("Symptom catalog bootstrap: inserted %s entries", added)
+    except Exception:
+        log.exception("Symptom catalog bootstrap failed")
+    yield
+
+
 def create_app() -> FastAPI:
     s = get_settings()
     s.validate_for_production()
-    app = FastAPI(title="MediMind API", version="0.1.0",
+    app = FastAPI(title="MediMind API", version="0.1.0", lifespan=lifespan,
                   description="Healthcare information and preliminary assessment API. Not a diagnostic device. "
                               "Clinical content is unreviewed unless marked approved.")
     app.add_middleware(CORSMiddleware, allow_origins=s.cors_origin_list, allow_credentials=False,
