@@ -12,7 +12,10 @@ const Ctx = createContext<{ lang: Lang; t: Dict; setLang: (l: Lang) => void }>({
 export function I18nProvider({ children, initialLang }: { children: ReactNode; initialLang: Lang }) {
   // The root layout reads the cookie, so the server-rendered first paint is already in the chosen language.
   const [lang, setLangState] = useState<Lang>(initialLang);
-  useEffect(() => { document.documentElement.lang = lang; setDictLang(lang); }, [lang]);
+  // Sync during render: a child's mount effect can call the API before this provider's effect runs, and
+  // the offline/backend error copy must already be in the chosen language.
+  setDictLang(lang);
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const setLang = (l: Lang) => {
     setLangState(l);
     document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
