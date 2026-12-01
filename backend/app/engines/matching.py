@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 
 from app.engines.types import AssessmentFacts
 
-ENGINE_VERSION = "matching-0.1.0"
+ENGINE_VERSION = "matching-0.1.1"  # 0.1.1: demo conditions are served when the knowledge base is empty
 W_COVERAGE, W_EXPLAINED = 0.6, 0.4
 MAX_DENIAL_PENALTY = 0.6
 MIN_DISPLAY_SCORE = 35
