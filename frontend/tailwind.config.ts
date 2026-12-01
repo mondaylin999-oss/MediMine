@@ -13,7 +13,11 @@ const config: Config = {
         danger: { 50: "#fef2f2", 100: "#fee2e2", 600: "#c81e1e", 700: "#a51616", 800: "#831414" },
         warn: { 50: "#fffbeb", 100: "#fef3c7", 600: "#b45309", 700: "#92400e" },
       },
-      fontFamily: { sans: ["Inter", "Noto Sans Myanmar", "Padauk", "system-ui", "sans-serif"] },
+      fontFamily: {
+        sans: ["Inter", "Noto Sans Myanmar", "Padauk", "system-ui", "sans-serif"],
+        // Latin display serif; Burmese and other scripts fall through to a local serif face.
+        display: ["Georgia", "'Iowan Old Style'", "'Times New Roman'", "'Noto Serif Myanmar'", "'Myanmar Text'", "serif"],
+      },
       boxShadow: {
         card: "0 1px 2px rgba(20,28,39,.04), 0 4px 16px rgba(20,28,39,.06)",
         lift: "0 2px 4px rgba(20,28,39,.05), 0 14px 34px -12px rgba(20,28,39,.22)",
