@@ -6,10 +6,10 @@ import { Button, Card, PageHeader } from "@/components/ui";
 import { FormSkeleton } from "@/components/skeleton";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { type Lang, useI18n } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n";
 
 function Inner() {
-  const { t, setLang } = useI18n(); const { token, logout } = useAuth(); const r = useRouter();
+  const { t } = useI18n(); const { token, logout } = useAuth(); const r = useRouter();
   const [p, setP] = useState<any>(null); const [allergies, setAllergies] = useState<any[]>([]); const [newA, setNewA] = useState("");
   const load = useCallback(async () => { setP(await api("/me/profile", { token })); setAllergies(await api("/me/allergies", { token })); }, [token]);
   useEffect(() => { load(); }, [load]);
@@ -25,8 +25,6 @@ function Inner() {
   return (<div className="mx-auto max-w-2xl space-y-4">
     <PageHeader title={t.settings.title} />
     <Card className="grid gap-4 sm:grid-cols-2">
-      <div><label className="label" htmlFor="lang">{t.settings.language}</label><select id="lang" className="input" value={p.preferred_language}
-        onChange={(e) => { save({ preferred_language: e.target.value }); setLang(e.target.value as Lang); }}><option value="en">{t.settings.languageEnglish}</option><option value="my">{t.settings.languageBurmese}</option></select></div>
       <div><label className="label" htmlFor="age">{t.settings.ageGroup}</label><select id="age" className="input" value={p.age_group ?? ""} onChange={(e) => save({ age_group: e.target.value || null })}>
         <option value="">—</option>{Object.entries(t.age).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
     </Card>

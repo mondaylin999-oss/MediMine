@@ -7,13 +7,13 @@ type Correction = { code: string; present: boolean; severity: string | null; dur
 
 export default function SymptomEditor({ symptoms, onCorrect, onRemove, busy }: { symptoms: Symptom[]; busy?: boolean;
   onCorrect: (c: Correction) => void; onRemove: (code: string) => void }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   if (!symptoms.length) return <EmptyState>{t.check.noneFound}</EmptyState>;
   const base = (s: Symptom): Correction => ({ code: s.code, present: s.present, severity: s.severity, duration_days: s.duration_days, progression: s.progression, onset: s.onset });
   return (<ul className="space-y-3">{symptoms.map((s, i) => (
     <li key={`${s.code}-${s.present}`} className="animate-fadeUp rounded-lg border border-ink-100 p-3" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2"><span className="font-medium">{lang === "my" ? s.name_my : s.name_en}</span>
+        <div className="flex items-center gap-2"><span className="font-medium">{s.name_en}</span>
           <Badge tone={s.present ? "teal" : "neutral"}>{s.present ? t.check.present : t.check.absent}</Badge></div>
         <Button size="sm" variant="ghost" disabled={busy} onClick={() => onRemove(s.code)}>{t.check.remove}</Button>
       </div>

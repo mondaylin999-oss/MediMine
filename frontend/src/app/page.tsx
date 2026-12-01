@@ -31,7 +31,6 @@ export default function Landing() {
           <div aria-hidden className="h-[3px] bg-danger-700" />
           <div className="p-6 sm:p-8">
             <p lang="en" className="font-display text-xl leading-snug text-ink-900 sm:text-[1.6rem]">{t.landing.sampleEn}</p>
-            <p lang="my" className="mt-4 border-l-2 border-ink-200 pl-4 font-display text-lg leading-[1.9] text-ink-700">{t.landing.sampleMy}</p>
             <div className="mt-7 border-t border-ink-200 pt-5">
               <div className="flex items-baseline justify-between gap-4">
                 <p className="text-sm font-medium text-ink-800">{t.results.scoreLabel}</p>

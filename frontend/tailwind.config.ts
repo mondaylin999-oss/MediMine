@@ -14,9 +14,9 @@ const config: Config = {
         warn: { 50: "#fffbeb", 100: "#fef3c7", 600: "#b45309", 700: "#92400e" },
       },
       fontFamily: {
-        sans: ["Inter", "Noto Sans Myanmar", "Padauk", "system-ui", "sans-serif"],
-        // Latin display serif; Burmese and other scripts fall through to a local serif face.
-        display: ["Georgia", "'Iowan Old Style'", "'Times New Roman'", "'Noto Serif Myanmar'", "'Myanmar Text'", "serif"],
+        sans: ["Inter", "system-ui", "sans-serif"],
+        // Latin display serif.
+        display: ["Georgia", "'Iowan Old Style'", "'Times New Roman'", "serif"],
       },
       boxShadow: {
         card: "0 1px 2px rgba(20,28,39,.04), 0 4px 16px rgba(20,28,39,.06)",

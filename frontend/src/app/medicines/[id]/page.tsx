@@ -7,7 +7,7 @@ import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
 export default function MedicineDetail() {
-  const { id } = useParams<{ id: string }>(); const { t, lang } = useI18n(); const [m, setM] = useState<any>(null); const [err, setErr] = useState("");
+  const { id } = useParams<{ id: string }>(); const { t } = useI18n(); const [m, setM] = useState<any>(null); const [err, setErr] = useState("");
   const load = useCallback(() => { setErr(""); api(`/medicines/${id}`).then(setM).catch((e) => setErr(e.message)); }, [id]);
   useEffect(() => { load(); }, [load]);
   if (err) return <ErrorState message={err} onRetry={load} retryLabel={t.common.retry} />;
@@ -19,7 +19,7 @@ export default function MedicineDetail() {
     <PageHeader title={m.generic_name} sub={m.category}><div className="flex gap-2"><Badge tone="brand">{cls[m.classification]}</Badge>
       {m.review_status !== "approved" && <Badge tone="warn">{t.common.draft}</Badge>}</div></PageHeader>
     <Notice>{m.notice} {t.meds.noDose}</Notice>
-    <Card><h2 className="h2 mb-2">{t.meds.uses}</h2><p>{(lang === "my" && m.general_uses_my) || m.general_uses_en}</p>
+    <Card><h2 className="h2 mb-2">{t.meds.uses}</h2><p>{m.general_uses_en}</p>
       <p className="mt-2 text-sm text-ink-500">{t.meds.ingredients}: {m.ingredients.join(", ")}{m.brand_names.length ? ` · ${m.brand_names.join(", ")}` : ""}</p></Card>
     <List title={t.meds.contraindications} items={m.contraindications} tone="border-danger-100" />
     <List title={t.meds.warnings} items={m.warnings} tone="border-warn-100" />

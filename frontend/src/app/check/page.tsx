@@ -9,7 +9,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 
 export default function Check() {
-  const { t, lang } = useI18n(); const { token } = useAuth(); const r = useRouter();
+  const { t } = useI18n(); const { token } = useAuth(); const r = useRouter();
   const [text, setText] = useState(""); const [consent, setConsent] = useState(false);
   const [state, setState] = useState<AssessmentState | null>(null); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const [more, setMore] = useState("");
@@ -17,7 +17,7 @@ export default function Check() {
   async function start() {
     setBusy(true); setErr("");
     try {
-      const s = await api<AssessmentState>("/assessments", { method: "POST", token, body: { text, language: lang, ai_processing_consent: consent } });
+      const s = await api<AssessmentState>("/assessments", { method: "POST", token, body: { text, language: "en", ai_processing_consent: consent } });
       assessmentTokens.set(s.id, s.access_token!); setState(s);
     } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
   }

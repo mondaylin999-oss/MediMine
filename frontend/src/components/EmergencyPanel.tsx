@@ -4,7 +4,7 @@ import { useI18n } from "@/lib/i18n";
 
 /** Visually unmistakable emergency warning. Rendered from the deterministic safety engine only. */
 export default function EmergencyPanel({ safety, contacts = [] }: { safety: Safety; contacts?: { label: string; number: string }[] }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const triggers = safety.triggers.filter((x) => x.level === "emergency");
   return (
     <section role="alert" aria-live="assertive" className="relative isolate rounded-xl2 border-2 border-danger-600 bg-danger-50 p-6 shadow-card">
@@ -15,7 +15,7 @@ export default function EmergencyPanel({ safety, contacts = [] }: { safety: Safe
           <h2 className="text-xl font-bold text-danger-800">{t.emergency.title}</h2>
           <p className="text-lg font-semibold text-danger-800">{t.emergency.call}</p>
           <ul className="list-disc space-y-1 pl-5 text-danger-800">
-            {triggers.map((tr) => (<li key={tr.rule_code}>{(lang === "my" && tr.message_my) || tr.message_en}</li>))}
+            {triggers.map((tr) => (<li key={tr.rule_code}>{tr.message_en}</li>))}
           </ul>
           {contacts.length ? (<div className="flex flex-wrap gap-3">{contacts.map((c) => (
             <a key={c.number} href={`tel:${c.number}`} className="rounded-lg bg-danger-600 px-5 py-3 text-lg font-bold text-white hover:bg-danger-700">{c.label}: {c.number}</a>))}</div>)

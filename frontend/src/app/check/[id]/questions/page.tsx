@@ -9,7 +9,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 
 export default function Questions() {
-  const { id } = useParams<{ id: string }>(); const { t, lang } = useI18n(); const { token } = useAuth(); const r = useRouter();
+  const { id } = useParams<{ id: string }>(); const { t } = useI18n(); const { token } = useAuth(); const r = useRouter();
   const [state, setState] = useState<AssessmentState | null>(null); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const [dur, setDur] = useState<Record<string, string>>({});
   const at = assessmentTokens.get(id);
@@ -35,7 +35,7 @@ export default function Questions() {
     <Steps steps={[t.check.step1, t.check.step2, t.check.step3, t.check.step4]} current={2} />
     {state.safety.level === "emergency" ? <EmergencyPanel safety={state.safety} /> : (<div className="space-y-4">
       {state.next_questions.map((q) => (<Card key={q.key} className="space-y-3">
-        <p className="font-medium">{lang === "my" ? q.text_my : q.text_en}</p>
+        <p className="font-medium">{q.text_en}</p>
         <div className="flex flex-wrap gap-2">
           {q.type === "yes_no" && (<><Button disabled={busy} variant="secondary" onClick={() => answer(q, true)}>{t.common.yes}</Button>
             <Button disabled={busy} variant="secondary" onClick={() => answer(q, false)}>{t.common.no}</Button></>)}

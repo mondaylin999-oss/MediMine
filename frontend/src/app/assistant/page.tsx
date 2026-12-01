@@ -8,10 +8,10 @@ import { useI18n } from "@/lib/i18n";
 type Turn = { q: string; a: any };
 
 export default function Assistant() {
-  const { t, lang } = useI18n(); const [q, setQ] = useState(""); const [turns, setTurns] = useState<Turn[]>([]); const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
+  const { t } = useI18n(); const [q, setQ] = useState(""); const [turns, setTurns] = useState<Turn[]>([]); const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
   async function ask() {
     const question = q.trim(); if (!question) return; setBusy(true); setErr("");
-    try { const a = await api("/assistant/ask", { method: "POST", body: { question, language: lang } }); setTurns([...turns, { q: question, a }]); setQ(""); }
+    try { const a = await api("/assistant/ask", { method: "POST", body: { question, language: "en" } }); setTurns([...turns, { q: question, a }]); setQ(""); }
     catch (e: any) { setErr(e.message); } finally { setBusy(false); }
   }
   return (<div className="mx-auto max-w-3xl space-y-4">

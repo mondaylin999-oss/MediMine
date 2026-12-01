@@ -9,11 +9,11 @@ import { useAuth } from "@/lib/auth";
 import { loc, useI18n } from "@/lib/i18n";
 
 function MatchCard({ m }: { m: Match }) {
-  const { t, lang } = useI18n();
-  const names = (xs: { name_en: string; name_my: string }[]) => xs.map((x) => (lang === "my" ? x.name_my : x.name_en)).join(", ") || "—";
+  const { t } = useI18n();
+  const names = (xs: { name_en: string }[]) => xs.map((x) => x.name_en).join(", ") || "—";
   return (<Card className="space-y-4">
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div><h3 className="text-lg font-semibold">{loc(m, "name", lang)}</h3><p className="mt-1 text-ink-600">{loc(m, "description", lang)}</p></div>
+      <div><h3 className="text-lg font-semibold">{loc(m, "name")}</h3><p className="mt-1 text-ink-600">{loc(m, "description")}</p></div>
       <div className="min-w-[160px] text-right"><p className="text-2xl font-semibold text-brand-700">{m.score}<span className="text-base text-ink-400">/100</span></p>
         <p className="text-xs text-ink-500">{t.results.scoreLabel}</p></div>
     </div>
@@ -25,7 +25,7 @@ function MatchCard({ m }: { m: Match }) {
       <div><dt className="font-medium text-warn-700">{t.results.missing}</dt><dd>{names(m.missing_key_symptoms.concat(m.missing_other_symptoms).slice(0, 6))}</dd></div>
       <div><dt className="font-medium text-ink-700">{t.results.denied}</dt><dd>{names(m.denied_symptoms)}</dd></div>
       <div><dt className="font-medium text-ink-700">{t.results.others}</dt><dd>{m.other_possible_explanations.join(", ") || "—"}</dd></div>
-      <div><dt className="font-medium text-ink-700">{t.results.nextSteps}</dt><dd>{loc(m, "next_steps", lang)}</dd></div>
+      <div><dt className="font-medium text-ink-700">{t.results.nextSteps}</dt><dd>{loc(m, "next_steps")}</dd></div>
     </dl>
     <p className="text-sm"><span className="font-medium">{t.results.why}</span> {m.why_professional}</p>
     <details className="text-sm"><summary className="cursor-pointer font-medium text-brand-700">{t.results.howScored}</summary>
@@ -116,7 +116,7 @@ export default function Results() {
   useEffect(() => { run(); }, [run]);
 
   async function download() {
-    const txt = await api<string>(`/assessments/${id}/report?lang=both`, { token, assessmentToken: at, text: true });
+    const txt = await api<string>(`/assessments/${id}/report?lang=en`, { token, assessmentToken: at, text: true });
     const url = URL.createObjectURL(new Blob([txt], { type: "text/markdown" }));
     const a = document.createElement("a"); a.href = url; a.download = `medimind-report-${id.slice(0, 8)}.md`; a.click(); URL.revokeObjectURL(url);
   }
