@@ -23,6 +23,10 @@ severe abdominal pain, persistent/high fever (urgent).
 
 Draft rules **do** run in all environments, because failing to warn is the more dangerous error; the UI labels them as unreviewed.
 
+When a deployment's knowledge base is empty, startup loads the bundled draft demo conditions and safety rules
+(`ensure_demo_conditions`, `ensure_demo_safety_rules` in `backend/app/services.py`). Condition content served this way
+is used only while no approved condition exists, and every result built from it carries the unreviewed-content notice.
+
 ## Referral engine
 `engines/referral_rules.json` (versioned, draft): infant fever → urgent; fever ≥3 days, any severe symptom, worsening,
 duration ≥14 days, vomiting in children → doctor; insufficient information → doctor; emergency trigger → emergency.

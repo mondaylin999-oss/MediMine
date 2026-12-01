@@ -10,7 +10,8 @@ from app.engines.matching import ConditionProfile, ProfileItem
 from app.engines.safety import RuleSpec
 from app.engines.types import AssessmentFacts, Observed
 from app.knowledge.lexicon import LEXICON
-from app.models import Assessment, Condition, ConditionSymptom, SafetyRule, Symptom
+from app.models import (Assessment, Condition, ConditionSymptom, MedicalSource, SafetyRule, SafetyRuleVersion,
+                        Symptom)
 
 
 def allowed_statuses() -> list[str]:
@@ -36,8 +37,88 @@ def ensure_symptom_catalog(db: Session) -> int:
     return len(missing)
 
 
-def load_profiles(db: Session) -> list[ConditionProfile]:
+def condition_statuses(db: Session) -> list[str]:
+    """Review statuses whose CONDITION content may be served.
+
+    Approved content always wins. A deployment whose knowledge base holds no approved condition
+    falls back to draft content, so the bundled demo conditions are usable instead of every
+    assessment ending in "not enough information". The fallback stops being used as soon as one
+    condition is approved, and every result built from draft content carries the
+    unreviewed-content notice.
+    """
     st = allowed_statuses()
+    if "draft" in st:
+        return st
+    approved = db.scalar(select(Condition.id).where(Condition.review_status == "approved").limit(1))
+    return st if approved else ["approved", "draft", "in_review"]
+
+
+def ensure_demo_conditions(db: Session) -> int:
+    """Insert the bundled demo conditions when the knowledge base is empty.
+
+    A deployment that never ran ``python -m app.seed.seed`` has no condition profiles at all, so
+    ``matching.match`` returns "insufficient information" for every input. The rows written here
+    are the same DRAFT demo records the development seed uses (``review_status="draft"``,
+    ``is_demo=True``): ``condition_statuses`` serves them only while no approved condition exists,
+    and results that use them are labelled as unreviewed. Never overwrites existing content.
+    """
+    if db.scalar(select(Condition.id).limit(1)):
+        return 0
+    from app.seed import data  # local import: keeps the seed package out of the API import path
+
+    ensure_symptom_catalog(db)
+    source = db.scalar(select(MedicalSource).where(MedicalSource.title == data.PLACEHOLDER_SOURCE["title"]))
+    if source is None:
+        source = MedicalSource(**data.PLACEHOLDER_SOURCE, retrieval_date=None)
+        db.add(source)
+        db.flush()
+    symptoms = {s.code: s for s in db.scalars(select(Symptom))}
+    added = 0
+    for code, name, name_my, referral, differentials, description, steps, profile in data.CONDITIONS:
+        links = [(symptoms[s], w, key, absent) for s, w, key, absent in profile if s in symptoms]
+        if not links:
+            continue
+        condition = Condition(code=code, name_en=name, name_my=name_my, description_en=description,
+                              next_steps_en=steps, default_referral=referral, differentials=differentials,
+                              source_ids=[str(source.id)], review_status="draft", is_demo=True)
+        db.add(condition)
+        db.flush()
+        for symptom, weight, is_key, absence_weight in links:
+            db.add(ConditionSymptom(condition_id=condition.id, symptom_id=symptom.id, weight=weight,
+                                    is_key=is_key, absence_weight=absence_weight, source_id=source.id,
+                                    review_status="draft"))
+        added += 1
+    db.commit()
+    return added
+
+
+def ensure_demo_safety_rules(db: Session) -> int:
+    """Insert the bundled demo safety rules when the table is empty.
+
+    Safety rules always run, including unreviewed drafts, because failing to warn is the more
+    dangerous error. A deployment that never ran the development seed would otherwise have an
+    inert emergency screen; the same draft rules are loaded here and every trigger they produce
+    carries its review status.
+    """
+    if db.scalar(select(SafetyRule.id).limit(1)):
+        return 0
+    from app.seed import data  # local import: keeps the seed package out of the API import path
+
+    added = 0
+    for code, name, level, definition, message in data.SAFETY_RULES:
+        rule = SafetyRule(code=code, name=name, level=level, current_version=1)
+        db.add(rule)
+        db.flush()
+        db.add(SafetyRuleVersion(rule_id=rule.id, version=1, definition=definition, message_en=message,
+                                 message_my=data.MY_EMERGENCY if level == "emergency" else data.MY_URGENT,
+                                 review_status="draft"))
+        added += 1
+    db.commit()
+    return added
+
+
+def load_profiles(db: Session) -> list[ConditionProfile]:
+    st = condition_statuses(db)
     conds = db.scalars(select(Condition).where(Condition.review_status.in_(st))
                        .options(selectinload(Condition.symptom_links).selectinload(ConditionSymptom.symptom)))
     out = []

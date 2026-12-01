@@ -5,14 +5,14 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.config import get_settings
 from app.db.session import get_db
 from app.models import Condition, ConditionSymptom, MedicalSource, Symptom
-from app.services import allowed_statuses
+from app.services import condition_statuses
 
 router = APIRouter(tags=["knowledge"])
 
 
 @router.get("/conditions")
 def list_conditions(limit: int = Query(50, le=200), offset: int = 0, db: Session = Depends(get_db)):
-    q = select(Condition).where(Condition.review_status.in_(allowed_statuses())).order_by(Condition.name_en)
+    q = select(Condition).where(Condition.review_status.in_(condition_statuses(db))).order_by(Condition.name_en)
     total = db.scalar(select(func.count()).select_from(q.subquery()))
     items = db.scalars(q.limit(limit).offset(offset))
     return {"total": total, "items": [{"code": c.code, "name_en": c.name_en, "name_my": c.name_my,
@@ -21,7 +21,7 @@ def list_conditions(limit: int = Query(50, le=200), offset: int = 0, db: Session
 
 @router.get("/conditions/{code}")
 def get_condition(code: str, db: Session = Depends(get_db)):
-    c = db.scalar(select(Condition).where(Condition.code == code, Condition.review_status.in_(allowed_statuses()))
+    c = db.scalar(select(Condition).where(Condition.code == code, Condition.review_status.in_(condition_statuses(db)))
                   .options(selectinload(Condition.symptom_links).selectinload(ConditionSymptom.symptom)))
     if not c:
         raise HTTPException(404, "Condition not found")
