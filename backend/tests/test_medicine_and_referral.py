@@ -38,7 +38,7 @@ def facts(*obs, age=None):
 
 
 def test_referral_emergency_overrides():
-    s = safety.SafetyResult(level="emergency", triggers=[safety.SafetyTrigger("X", 1, "emergency", "", None, "", "draft")])
+    s = safety.SafetyResult(level="emergency", triggers=[safety.SafetyTrigger("X", 1, "emergency", "", "", "draft")])
     assert referral.decide(facts(), s, "self_care", False).category == "emergency"
 
 

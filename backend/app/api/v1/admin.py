@@ -204,14 +204,13 @@ def list_rules(db: Session = Depends(get_db), _: User = Depends(staff)):
         out.append({"id": str(r.id), "code": r.code, "name": r.name, "level": r.level, "is_active": r.is_active,
                     "current_version": r.current_version,
                     "versions": [{"id": str(v.id), "version": v.version, "definition": v.definition, "message_en": v.message_en,
-                                  "message_my": v.message_my, "review_status": v.review_status} for v in r.versions]})
+                                  "review_status": v.review_status} for v in r.versions]})
     return out
 
 
 class RuleVersionIn(BaseModel):
     definition: dict
     message_en: str = Field(min_length=10)
-    message_my: str | None = None
 
 
 @router.post("/safety-rules/{rule_id}/versions", status_code=201)
@@ -222,7 +221,7 @@ def new_rule_version(rule_id: uuid.UUID, body: RuleVersionIn, db: Session = Depe
     if not isinstance(body.definition.get("match_any"), list) or not body.definition["match_any"]:
         raise HTTPException(422, "definition.match_any must be a non-empty list")
     v = SafetyRuleVersion(rule_id=r.id, version=max(x.version for x in r.versions) + 1, definition=body.definition,
-                          message_en=body.message_en, message_my=body.message_my, created_by=user.id, review_status="draft")
+                          message_en=body.message_en, created_by=user.id, review_status="draft")
     db.add(v)
     db.flush()
     db.add(MedicalContentReview(entity_type="safety_rule_versions", entity_id=str(v.id), entity_version=v.version,

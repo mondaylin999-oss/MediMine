@@ -29,7 +29,6 @@ class RuleSpec:
     version: int
     definition: dict
     message_en: str
-    message_my: str | None = None
     review_status: str = "draft"
 
 
@@ -39,7 +38,6 @@ class SafetyTrigger:
     rule_version: int
     level: str
     message_en: str
-    message_my: str | None
     matched: str
     rule_review_status: str
 
@@ -105,7 +103,7 @@ def evaluate(facts: AssessmentFacts, rules: list[RuleSpec]) -> SafetyResult:
             hit = _clause_matches(clause, facts)
             if hit:
                 result.triggers.append(SafetyTrigger(rule.code, rule.version, rule.level, rule.message_en,
-                                                     rule.message_my, hit, rule.review_status))
+                                                     hit, rule.review_status))
                 break
     if any(t.level == "emergency" for t in result.triggers):
         result.level = "emergency"

@@ -30,7 +30,7 @@ def ensure_symptom_catalog(db: Session) -> int:
     missing = [code for code in LEXICON if code not in have]
     for code in missing:
         entry = LEXICON[code]
-        db.add(Symptom(code=code, name_en=entry["name_en"], name_my=entry.get("name_my"),
+        db.add(Symptom(code=code, name_en=entry["name_en"],
                        body_system=entry.get("body_system"), review_status="draft"))
     if missing:
         db.commit()
@@ -88,11 +88,11 @@ def ensure_demo_conditions(db: Session) -> int:
         db.flush()
     symptoms = {s.code: s for s in db.scalars(select(Symptom))}
     added = 0
-    for code, name, name_my, referral, differentials, description, steps, profile in data.CONDITIONS:
+    for code, name, referral, differentials, description, steps, profile in data.CONDITIONS:
         links = [(symptoms[s], w, key, absent) for s, w, key, absent in profile if s in symptoms]
         if not links:
             continue
-        condition = Condition(code=code, name_en=name, name_my=name_my, description_en=description,
+        condition = Condition(code=code, name_en=name, description_en=description,
                               next_steps_en=steps, default_referral=referral, differentials=differentials,
                               source_ids=[str(source.id)], review_status="draft", is_demo=True)
         db.add(condition)
@@ -158,7 +158,6 @@ def ensure_demo_safety_rules(db: Session) -> int:
         db.add(rule)
         db.flush()
         db.add(SafetyRuleVersion(rule_id=rule.id, version=1, definition=definition, message_en=message,
-                                 message_my=data.MY_EMERGENCY if level == "emergency" else data.MY_URGENT,
                                  review_status="draft"))
         added += 1
     db.commit()
@@ -185,7 +184,7 @@ def load_safety_rules(db: Session) -> list[RuleSpec]:
     for r in db.scalars(select(SafetyRule).where(SafetyRule.is_active.is_(True)).options(selectinload(SafetyRule.versions))):
         v = next((v for v in r.versions if v.version == r.current_version), None)
         if v:
-            rules.append(RuleSpec(r.code, r.name, r.level, v.version, v.definition, v.message_en, v.message_my, v.review_status))
+            rules.append(RuleSpec(r.code, r.name, r.level, v.version, v.definition, v.message_en, v.review_status))
     return rules
 
 

@@ -8,23 +8,21 @@ from app.knowledge.lexicon import LEXICON
 MAX_QUESTIONS_PER_TURN = 3
 
 T = {
-    "age_group": {"en": "Who is this assessment for?", "my": "ဤစစ်ဆေးမှုသည် မည်သူ့အတွက်နည်း။", "type": "choice",
+    "age_group": {"en": "Who is this assessment for?", "type": "choice",
                   "options": ["infant", "child", "teen", "adult", "older_adult"]},
-    "duration": {"en": "How long have you had {s}?", "my": "{s} ဘယ်လောက်ကြာပြီလဲ။", "type": "duration"},
-    "severity": {"en": "How bad is your {s}?", "my": "{s} ဘယ်လောက်ပြင်းလဲ။", "type": "choice", "options": ["mild", "moderate", "severe"]},
-    "progression": {"en": "Is your {s} getting better, staying the same, or getting worse?", "my": "{s} သက်သာလာလား၊ ဒီအတိုင်းလား၊ ပိုဆိုးလာလား။",
-                    "type": "choice", "options": ["better", "same", "worse"]},
-    "presence": {"en": "Do you also have {s}?", "my": "{s} ရှိပါသလား။", "type": "yes_no"},
+    "duration": {"en": "How long have you had {s}?", "type": "duration"},
+    "severity": {"en": "How bad is your {s}?", "type": "choice", "options": ["mild", "moderate", "severe"]},
+    "progression": {"en": "Is your {s} getting better, staying the same, or getting worse?", "type": "choice",
+                    "options": ["better", "same", "worse"]},
+    "presence": {"en": "Do you also have {s}?", "type": "yes_no"},
 }
 
 
 def _q(key: str, tpl: str, code: str | None = None) -> dict:
     t = T[tpl]
-    name_en = LEXICON[code]["name_en"].lower() if code else ""
-    name_my = LEXICON[code]["name_my"] if code else ""
+    name = LEXICON[code]["name_en"].lower() if code else ""
     return {"key": key, "type": t["type"], "options": t.get("options"), "symptom_code": code,
-            "text_en": t["en"].format(s=name_en), "text_my": t["my"].format(s=name_my), "template": tpl,
-            "template_status": "draft"}
+            "text_en": t["en"].format(s=name), "template": tpl, "template_status": "draft"}
 
 
 def select_questions(facts: AssessmentFacts, profiles: list[ConditionProfile], asked: set[str],

@@ -63,7 +63,7 @@ def _consented(db: Session, user: User, kind: str) -> bool:
 
 def _symptom_out(s: AssessmentSymptom) -> dict:
     e = LEXICON.get(s.symptom_code, {})
-    return {"code": s.symptom_code, "name_en": e.get("name_en"), "name_my": e.get("name_my"), "present": s.present,
+    return {"code": s.symptom_code, "name_en": e.get("name_en"), "present": s.present,
             "severity": s.severity, "duration_days": s.duration_days, "onset": s.onset, "progression": s.progression,
             "original_text": s.original_text, "origin": s.origin}
 
@@ -263,7 +263,7 @@ def _sources(db: Session, ids: list[str]) -> list[dict]:
 
 
 def _names(codes: list[str]) -> list[dict]:
-    return [{"code": c, "name_en": LEXICON[c]["name_en"], "name_my": LEXICON[c]["name_my"]} for c in codes if c in LEXICON]
+    return [{"code": c, "name_en": LEXICON[c]["name_en"]} for c in codes if c in LEXICON]
 
 
 def _medicine_safety(db: Session, a: Assessment) -> dict | None:
@@ -342,15 +342,15 @@ def analyze(assessment_id: uuid.UUID, refresh: bool = Query(False), db: Session 
             c = cond[m.condition_code]
             diff_names = [d.name_en for d in _condition_details(db, c.differentials).values()]
             matches_out.append({
-                "condition_code": m.condition_code, "name_en": c.name_en, "name_my": c.name_my,
-                "description_en": c.description_en, "description_my": c.description_my,
+                "condition_code": m.condition_code, "name_en": c.name_en,
+                "description_en": c.description_en,
                 "score": m.score, "score_label": "Symptom Similarity Score (not a probability)",
                 "score_breakdown": {"coverage": m.coverage, "explained": m.explained, "denial_penalty": m.denial_penalty,
                                     "formula": "100 × (0.6·coverage + 0.4·explained) × (1 − denial_penalty)"},
                 "matching_symptoms": _names(m.matched_symptoms), "denied_symptoms": _names(m.denied_symptoms),
                 "unexplained_symptoms": _names(m.unexplained_symptoms),
                 "missing_key_symptoms": _names(m.missing_key_symptoms), "missing_other_symptoms": _names(m.missing_other_symptoms),
-                "other_possible_explanations": diff_names, "next_steps_en": c.next_steps_en, "next_steps_my": c.next_steps_my,
+                "other_possible_explanations": diff_names, "next_steps_en": c.next_steps_en,
                 "references": _sources(db, c.source_ids), "review_status": c.review_status, "is_demo": c.is_demo,
                 "why_professional": "A professional can examine you, consider your history, and run tests if needed — things this tool cannot do.",
             })
@@ -417,39 +417,37 @@ def submit_feedback(assessment_id: uuid.UUID, body: FeedbackIn, db: Session = De
     return {"id": str(fb.id), "recorded": True}
 
 
-REF_LABELS = {"self_care": ("General self-care information", "ကိုယ်တိုင်ဂရုစိုက်ခြင်း အချက်အလက်"),
-              "pharmacist": ("Speak to a pharmacist", "ဆေးဝါးကျွမ်းကျင်သူနှင့် တိုင်ပင်ပါ"),
-              "doctor": ("See a doctor or clinic", "ဆရာဝန် သို့မဟုတ် ဆေးခန်းသို့ ပြသပါ"),
-              "urgent": ("Get urgent medical assessment today", "ယနေ့ အမြန် ဆေးကုသမှု ရယူပါ"),
-              "emergency": ("Get emergency medical help now", "ယခုချက်ချင်း အရေးပေါ်ဆေးကုသမှု ရယူပါ")}
+REF_LABELS = {"self_care": "General self-care information",
+              "pharmacist": "Speak to a pharmacist",
+              "doctor": "See a doctor or clinic",
+              "urgent": "Get urgent medical assessment today",
+              "emergency": "Get emergency medical help now"}
 
 
 @router.get("/{assessment_id}/report", response_class=PlainTextResponse)
-def report(assessment_id: uuid.UUID, lang: Literal["en", "my", "both"] = Query("both"), db: Session = Depends(get_db),
+def report(assessment_id: uuid.UUID, db: Session = Depends(get_db),
            user: User | None = Depends(optional_user), x_assessment_token: str | None = Header(default=None)):
     a = get_assessment_for_caller(assessment_id, db, user, x_assessment_token)
     if not a.results:
         raise HTTPException(404, "No results yet")
     r = max(a.results, key=lambda r: r.created_at)
-    en, my = lang in ("en", "both"), lang in ("my", "both")
     L = ["# MediMind assessment report", "", f"Date: {r.created_at:%Y-%m-%d %H:%M} UTC", ""]
     if r.uses_unreviewed_content:
         L += ["> DEVELOPMENT DRAFT — contains medical content that has not been clinically reviewed.", ""]
-    L += ["**This report is not a diagnosis.** / **ဤအစီရင်ခံစာသည် ရောဂါရှာဖွေအတည်ပြုချက် မဟုတ်ပါ။**", "", "## Reported symptoms"]
+    L += ["**This report is not a diagnosis.**", "", "## Reported symptoms"]
     for s in a.symptoms:
         e = LEXICON[s.symptom_code]
-        name = " / ".join(x for x in [e["name_en"] if en else None, e["name_my"] if my else None] if x)
+        name = e["name_en"]
         extra = ", ".join(x for x in [s.severity, f"{s.duration_days:g} day(s)" if s.duration_days is not None else None, s.progression] if x)
         L.append(f"- {'' if s.present else 'NOT: '}{name}{f' ({extra})' if extra else ''}")
     cat = r.referral["category"]
-    lab = REF_LABELS.get(cat, (cat, cat))
-    L += ["", "## Recommended next step", " / ".join(x for x in [lab[0] if en else None, lab[1] if my else None] if x), ""]
+    L += ["", "## Recommended next step", REF_LABELS.get(cat, cat), ""]
     if r.outcome == "emergency":
-        L += ["## Emergency warning"] + [f"- {t['message_en'] if en else ''} {t.get('message_my') or '' if my else ''}".strip() for t in r.safety["triggers"]]
+        L += ["## Emergency warning"] + [f"- {t['message_en']}" for t in r.safety["triggers"]]
     elif r.outcome == "ranked":
         L += ["## Possible explanations (Symptom Similarity Score — not a probability)"]
         for m in r.matches:
-            L.append(f"- {m['name_en']}{' / ' + (m['name_my'] or '') if my else ''}: {m['score']}/100 "
+            L.append(f"- {m['name_en']}: {m['score']}/100 "
                      f"(matching: {', '.join(x['name_en'] for x in m['matching_symptoms'])})")
     else:
         L += [matching.INSUFFICIENT_MESSAGE]

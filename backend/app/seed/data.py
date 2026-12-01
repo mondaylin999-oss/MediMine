@@ -42,36 +42,36 @@ SOURCE_LICENSING_NOTE = ("PENDING EVALUATION: confirm terms of use, permitted pr
 OPENFDA_NOTE = (" openFDA states that not all of its data has been validated for clinical or production use; "
                 "adverse-event reports do not prove causation.")
 
-# code, name_en, name_my, default_referral, differentials, description_en, next_steps_en, profile[(symptom, weight, is_key, absence_weight)]
+# code, name_en, default_referral, differentials, description_en, next_steps_en, profile[(symptom, weight, is_key, absence_weight)]
 CONDITIONS = [
-    ("common_cold", "Common cold", "အအေးမိခြင်း", "self_care", ["influenza", "viral_sore_throat"],
+    ("common_cold", "Common cold", "self_care", ["influenza", "viral_sore_throat"],
      "A common viral infection of the nose and throat. It usually gets better on its own within about a week or two.",
      "Rest and fluids are commonly advised. Speak to a pharmacist about symptom relief. See a doctor if symptoms are severe, last more than about 3 weeks, or you are worried.",
      [("runny_nose", .9, True, .2), ("nasal_congestion", .8, True, .1), ("sneezing", .7, True, 0), ("sore_throat", .7, False, 0),
       ("cough", .6, False, 0), ("headache", .3, False, 0), ("fatigue", .3, False, 0), ("fever", .2, False, 0), ("body_aches", .2, False, 0)]),
-    ("influenza", "Influenza (flu)", "တုပ်ကွေး", "pharmacist", ["common_cold"],
+    ("influenza", "Influenza (flu)", "pharmacist", ["common_cold"],
      "A viral infection that often starts suddenly with fever, aches and tiredness. Some people are at higher risk of complications.",
      "Rest and fluids are commonly advised. People who are older, pregnant, very young, or have long-term conditions should contact a doctor early.",
      [("fever", .9, True, .25), ("body_aches", .8, True, .15), ("cough", .7, True, 0), ("fatigue", .7, False, 0), ("chills", .7, False, 0),
       ("headache", .6, False, 0), ("sore_throat", .4, False, 0), ("runny_nose", .2, False, 0)]),
-    ("viral_sore_throat", "Sore throat (pharyngitis)", "လည်ချောင်းနာခြင်း", "pharmacist", ["common_cold", "influenza"],
+    ("viral_sore_throat", "Sore throat (pharyngitis)", "pharmacist", ["common_cold", "influenza"],
      "Irritation or infection of the throat, most often caused by a virus. Many sore throats improve within a week.",
      "A pharmacist can advise on symptom relief. See a doctor if it is severe, lasts more than a week, or you have trouble swallowing or breathing.",
      [("sore_throat", 1.0, True, .4), ("fever", .4, False, 0), ("cough", .3, False, 0), ("runny_nose", .3, False, 0), ("headache", .2, False, 0)]),
-    ("tension_type_headache", "Tension-type headache", "တင်းမာမှုကြောင့် ခေါင်းကိုက်ခြင်း", "self_care", ["migraine"],
+    ("tension_type_headache", "Tension-type headache", "self_care", ["migraine"],
      "A common headache often felt as a tight band or pressure around the head.",
      "Rest, fluids and regular meals are commonly advised. See a doctor if headaches are frequent, severe, or different from usual.",
      [("headache", 1.0, True, .6), ("fatigue", .2, False, 0)]),
-    ("migraine", "Migraine", "ခေါင်းတစ်ခြမ်းကိုက်ခြင်း (Migraine)", "doctor", ["tension_type_headache"],
+    ("migraine", "Migraine", "doctor", ["tension_type_headache"],
      "A type of headache that is often throbbing and may come with feeling sick or sensitivity to light.",
      "A doctor can confirm migraine and discuss management. Seek urgent help for a sudden, very severe headache.",
      [("headache", 1.0, True, .6), ("light_sensitivity", .7, True, .1), ("nausea", .6, False, 0), ("vomiting", .4, False, 0), ("dizziness", .3, False, 0)]),
-    ("gastroenteritis", "Gastroenteritis (stomach bug)", "အစာအိမ်နှင့်အူ ရောင်ရမ်းခြင်း", "pharmacist", ["indigestion"],
+    ("gastroenteritis", "Gastroenteritis (stomach bug)", "pharmacist", ["indigestion"],
      "An infection of the stomach and gut that commonly causes diarrhoea and vomiting.",
      "Keeping hydrated is important. Seek medical help for signs of dehydration, blood in stool, or symptoms lasting several days, especially in children.",
      [("diarrhea", .9, True, .3), ("vomiting", .7, True, .1), ("nausea", .7, False, 0), ("abdominal_pain", .7, False, 0),
       ("fever", .3, False, 0), ("loss_of_appetite", .3, False, 0), ("fatigue", .2, False, 0)]),
-    ("indigestion", "Indigestion (dyspepsia)", "အစာမကြေခြင်း", "pharmacist", ["gastroenteritis"],
+    ("indigestion", "Indigestion (dyspepsia)", "pharmacist", ["gastroenteritis"],
      "Discomfort or burning in the upper abdomen, often after eating.",
      "A pharmacist can advise. See a doctor if it is persistent, severe, or comes with weight loss, vomiting, or difficulty swallowing.",
      [("heartburn", .8, True, .2), ("abdominal_pain", .7, True, .1), ("bloating", .6, False, 0), ("nausea", .4, False, 0)]),
@@ -86,9 +86,6 @@ DEMO_DOCUMENTS = {
     "indigestion": "Indigestion is discomfort in the upper abdomen, often after eating. It can include heartburn, bloating and feeling sick.",
     "_when_to_seek_help": "Seek emergency help for severe difficulty breathing, chest pain, signs of stroke such as face drooping or slurred speech, fainting, a severe allergic reaction, or bleeding that will not stop.",
 }
-
-MY_EMERGENCY = "ဤလက္ခဏာများသည် အရေးပေါ်အခြေအနေ ဖြစ်နိုင်ပါသည်။ ချက်ချင်း အရေးပေါ်ဆေးကုသမှု ရယူပါ။ (ဘာသာပြန်ချက်ကို ကျွမ်းကျင်သူ စစ်ဆေးရန် လိုအပ်သည်)"
-MY_URGENT = "ဆရာဝန်နှင့် အမြန်ဆုံး ပြသသင့်ပါသည်။ (ဘာသာပြန်ချက်ကို ကျွမ်းကျင်သူ စစ်ဆေးရန် လိုအပ်သည်)"
 
 # code, name, level, definition, message_en
 SAFETY_RULES = [

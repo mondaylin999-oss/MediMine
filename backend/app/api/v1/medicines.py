@@ -22,7 +22,7 @@ def _out(m: Medicine, db: Session, full: bool = True) -> dict:
          "ingredients": [i.ingredient_name for i in m.ingredients]}
     if full:
         srcs = [s for s in (db.get(MedicalSource, uuid.UUID(i)) for i in m.source_ids) if s]
-        d.update({"general_uses_en": m.general_uses_en, "general_uses_my": m.general_uses_my,
+        d.update({"general_uses_en": m.general_uses_en,
                   "contraindications": m.contraindications, "warnings": m.warnings, "side_effects": m.side_effects,
                   "age_considerations": m.age_considerations, "pregnancy_considerations": m.pregnancy_considerations,
                   "last_reviewed_at": m.last_reviewed_at, "version": m.version, "notice": EDU_NOTICE,

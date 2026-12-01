@@ -2,9 +2,9 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, warmup } from "./api";
 
-export type User = { id: string; email: string; role: "user" | "reviewer" | "admin"; display_name: string | null; preferred_language: string; store_history: boolean };
+export type User = { id: string; email: string; role: "user" | "reviewer" | "admin"; display_name: string | null; store_history: boolean };
 type AuthCtx = { user: User | null; token: string | null; ready: boolean; login: (e: string, p: string) => Promise<void>;
-  signup: (e: string, p: string, name?: string, lang?: string) => Promise<void>; logout: () => void; refresh: () => Promise<void> };
+  signup: (e: string, p: string, name?: string) => Promise<void>; logout: () => void; refresh: () => Promise<void> };
 const Ctx = createContext<AuthCtx>(null as unknown as AuthCtx);
 
 // Access tokens are short-lived and held in sessionStorage. For production, prefer an httpOnly
@@ -24,8 +24,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const accept = (r: { access_token: string; user: User }) => { sessionStorage.setItem("mm_token", r.access_token); setToken(r.access_token); setUser(r.user); };
   const login = async (email: string, password: string) => accept(await api("/auth/login", { method: "POST", body: { email, password } }));
-  const signup = async (email: string, password: string, display_name?: string, preferred_language = "en") =>
-    accept(await api("/auth/signup", { method: "POST", body: { email, password, display_name, preferred_language } }));
+  const signup = async (email: string, password: string, display_name?: string) =>
+    accept(await api("/auth/signup", { method: "POST", body: { email, password, display_name } }));
   const logout = () => { sessionStorage.removeItem("mm_token"); setToken(null); setUser(null); };
   return <Ctx.Provider value={{ user, token, ready, login, signup, logout, refresh: () => load(token) }}>{children}</Ctx.Provider>;
 }

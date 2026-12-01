@@ -17,7 +17,6 @@ POLICY_VERSION = "2026-11-draft"
 
 class ProfileIn(BaseModel):
     display_name: str | None = Field(default=None, max_length=120)
-    preferred_language: Literal["en", "my"] | None = None
     age_group: Literal["infant", "child", "teen", "adult", "older_adult"] | None = None
     store_history: bool | None = None
 
@@ -42,7 +41,7 @@ def _latest_consents(db, user):
 @router.get("/me/profile")
 def get_profile(user: User = Depends(current_user), db: Session = Depends(get_db)):
     p = user.profile
-    return {"email": user.email, "role": user.role, "display_name": p.display_name, "preferred_language": p.preferred_language,
+    return {"email": user.email, "role": user.role, "display_name": p.display_name,
             "age_group": p.age_group, "store_history": p.store_history, "consents": _latest_consents(db, user),
             "policy_version": POLICY_VERSION}
 

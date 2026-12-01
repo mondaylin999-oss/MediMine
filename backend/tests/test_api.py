@@ -24,8 +24,8 @@ def test_full_flow_common_cold(client):
     assert "not a probability" in m["score_label"] and m["matching_symptoms"] and m["references"]
     assert res["uses_unreviewed_content"] is True and res["unreviewed_notice"]
     assert client.get(f"{API}/assessments/{d['id']}/results", headers=h).json()["id"] == res["id"]
-    rep = client.get(f"{API}/assessments/{d['id']}/report?lang=both", headers=h)
-    assert rep.status_code == 200 and "not a diagnosis" in rep.text and "အအေးမိ" in rep.text
+    rep = client.get(f"{API}/assessments/{d['id']}/report", headers=h)
+    assert rep.status_code == 200 and "not a diagnosis" in rep.text and "Common cold" in rep.text
 
 
 def test_emergency_stops_matching_and_questions(client):
@@ -59,7 +59,7 @@ def test_contradiction_and_correction(client):
 def test_myanmar_flow(client):
     d, h = start(client, "အဖျားနည်းနည်းရှိပြီး လည်ချောင်းနာနေတယ်။", language="my")
     assert {s["code"] for s in d["symptoms"]} == {"fever", "sore_throat"}
-    assert all(q["text_my"] for q in d["next_questions"])
+    assert all(q["text_en"] for q in d["next_questions"])
 
 
 def test_assessment_requires_token(client):

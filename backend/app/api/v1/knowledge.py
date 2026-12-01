@@ -15,7 +15,7 @@ def list_conditions(limit: int = Query(50, le=200), offset: int = 0, db: Session
     q = select(Condition).where(Condition.review_status.in_(condition_statuses(db))).order_by(Condition.name_en)
     total = db.scalar(select(func.count()).select_from(q.subquery()))
     items = db.scalars(q.limit(limit).offset(offset))
-    return {"total": total, "items": [{"code": c.code, "name_en": c.name_en, "name_my": c.name_my,
+    return {"total": total, "items": [{"code": c.code, "name_en": c.name_en,
                                        "review_status": c.review_status, "is_demo": c.is_demo} for c in items]}
 
 
@@ -26,11 +26,11 @@ def get_condition(code: str, db: Session = Depends(get_db)):
     if not c:
         raise HTTPException(404, "Condition not found")
     sources = [s for s in (db.get(MedicalSource, __import__("uuid").UUID(i)) for i in c.source_ids) if s]
-    return {"code": c.code, "name_en": c.name_en, "name_my": c.name_my, "description_en": c.description_en,
-            "description_my": c.description_my, "next_steps_en": c.next_steps_en, "next_steps_my": c.next_steps_my,
+    return {"code": c.code, "name_en": c.name_en, "description_en": c.description_en,
+            "next_steps_en": c.next_steps_en,
             "default_referral": c.default_referral, "review_status": c.review_status, "is_demo": c.is_demo,
             "version": c.version, "differentials": c.differentials,
-            "symptoms": [{"code": l.symptom.code, "name_en": l.symptom.name_en, "name_my": l.symptom.name_my,
+            "symptoms": [{"code": l.symptom.code, "name_en": l.symptom.name_en,
                           "weight": l.weight, "is_key": l.is_key} for l in sorted(c.symptom_links, key=lambda l: -l.weight)],
             "references": [{"id": str(s.id), "organization": s.organization, "title": s.title, "url": s.url,
                             "review_status": s.review_status} for s in sources]}
@@ -38,7 +38,7 @@ def get_condition(code: str, db: Session = Depends(get_db)):
 
 @router.get("/symptoms")
 def list_symptoms(db: Session = Depends(get_db)):
-    return [{"code": s.code, "name_en": s.name_en, "name_my": s.name_my, "body_system": s.body_system}
+    return [{"code": s.code, "name_en": s.name_en, "body_system": s.body_system}
             for s in db.scalars(select(Symptom).order_by(Symptom.name_en))]
 
 

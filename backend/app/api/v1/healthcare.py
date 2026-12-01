@@ -74,7 +74,7 @@ def _osm(lat, lng, radius_km, category):
         cat = _osm_category(t)
         if category and cat != category:
             continue
-        out.append({"name": t.get("name"), "name_my": t.get("name:my"), "category": cat, "latitude": la, "longitude": lo,
+        out.append({"name": t.get("name"), "category": cat, "latitude": la, "longitude": lo,
                     "distance_km": round(haversine_km(lat, lng, la, lo), 2),
                     "address": ", ".join(v for k, v in t.items() if k.startswith("addr:")) or None,
                     "phone": t.get("phone") or t.get("contact:phone"), "opening_hours": t.get("opening_hours"),

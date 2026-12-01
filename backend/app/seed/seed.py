@@ -23,14 +23,14 @@ def seed(db: Session) -> None:
 
     symptoms = {}
     for code, e in LEXICON.items():
-        symptoms[code] = Symptom(code=code, name_en=e["name_en"], name_my=e["name_my"], body_system=e["body_system"],
+        symptoms[code] = Symptom(code=code, name_en=e["name_en"], body_system=e["body_system"],
                                  review_status="draft", is_demo=True)
         db.add(symptoms[code])
     db.flush()
 
     conditions = {}
-    for code, name, name_my, ref, diffs, desc, steps, profile in data.CONDITIONS:
-        c = Condition(code=code, name_en=name, name_my=name_my, description_en=desc, next_steps_en=steps,
+    for code, name, ref, diffs, desc, steps, profile in data.CONDITIONS:
+        c = Condition(code=code, name_en=name, description_en=desc, next_steps_en=steps,
                       default_referral=ref, differentials=diffs, source_ids=[str(placeholder.id)],
                       review_status="draft", is_demo=True)
         db.add(c)
@@ -50,7 +50,6 @@ def seed(db: Session) -> None:
         db.add(r)
         db.flush()
         db.add(SafetyRuleVersion(rule_id=r.id, version=1, definition=definition, message_en=msg,
-                                 message_my=data.MY_EMERGENCY if level == "emergency" else data.MY_URGENT,
                                  review_status="draft"))
 
     medicines: set[str] = set()

@@ -7,7 +7,7 @@ Errors: `{"detail": "..."}`; validation errors 422; rate limit 429. List endpoin
 ## Auth
 | Method | Path | Notes |
 |---|---|---|
-| POST | /auth/signup | `{email, password(≥10), display_name?, preferred_language}` → token |
+| POST | /auth/signup | `{email, password(≥10), display_name?}` → token |
 | POST | /auth/login | → token |
 | GET | /auth/me | current user |
 

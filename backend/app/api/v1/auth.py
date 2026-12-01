@@ -15,7 +15,6 @@ class SignupIn(BaseModel):
     email: EmailStr
     password: str = Field(min_length=10, max_length=200)
     display_name: str | None = Field(default=None, max_length=120)
-    preferred_language: str = Field(default="en", pattern="^(en|my)$")
 
 
 class LoginIn(BaseModel):
@@ -33,7 +32,6 @@ def _user_dict(u: User) -> dict:
     p = u.profile
     return {"id": str(u.id), "email": u.email, "role": u.role,
             "display_name": p.display_name if p else None,
-            "preferred_language": p.preferred_language if p else "en",
             "store_history": p.store_history if p else False}
 
 
@@ -43,7 +41,7 @@ def signup(body: SignupIn, db: Session = Depends(get_db)):
     if db.scalar(select(User).where(func.lower(User.email) == email)):
         raise HTTPException(409, "An account with this email already exists")
     u = User(email=email, password_hash=hash_password(body.password), role="user")
-    u.profile = UserProfile(display_name=body.display_name, preferred_language=body.preferred_language)
+    u.profile = UserProfile(display_name=body.display_name)
     db.add(u)
     db.flush()
     audit(db, "auth.signup", u, "user", u.id)

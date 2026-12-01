@@ -48,7 +48,6 @@ class UserProfile(Timestamped, Base):
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uid)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False)
     display_name: Mapped[str | None] = mapped_column(String(120))
-    preferred_language: Mapped[str] = mapped_column(String(5), default="en", nullable=False)
     age_group: Mapped[str | None] = mapped_column(String(20))
     store_history: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     user: Mapped[User] = relationship(back_populates="profile")
@@ -88,7 +87,6 @@ class Symptom(Timestamped, Reviewable, Base):
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uid)
     code: Mapped[str] = mapped_column(String(60), unique=True, nullable=False)
     name_en: Mapped[str] = mapped_column(String(200), nullable=False)
-    name_my: Mapped[str | None] = mapped_column(String(200))
     body_system: Mapped[str | None] = mapped_column(String(60))
     description_en: Mapped[str | None] = mapped_column(Text)
 
@@ -98,11 +96,8 @@ class Condition(Timestamped, Reviewable, Base):
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uid)
     code: Mapped[str] = mapped_column(String(80), unique=True, nullable=False)
     name_en: Mapped[str] = mapped_column(String(200), nullable=False)
-    name_my: Mapped[str | None] = mapped_column(String(200))
     description_en: Mapped[str] = mapped_column(Text, nullable=False)
-    description_my: Mapped[str | None] = mapped_column(Text)
     next_steps_en: Mapped[str | None] = mapped_column(Text)
-    next_steps_my: Mapped[str | None] = mapped_column(Text)
     default_referral: Mapped[str] = mapped_column(String(20), default="doctor", nullable=False)
     differentials: Mapped[list] = mapped_column(JSON, default=list, nullable=False)  # other condition codes
     source_ids: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
@@ -146,7 +141,6 @@ class Medicine(Timestamped, Reviewable, Base):
     category: Mapped[str | None] = mapped_column(String(120))
     classification: Mapped[str] = mapped_column(String(20), default="unknown", nullable=False)  # otc | prescription | varies | unknown
     general_uses_en: Mapped[str | None] = mapped_column(Text)
-    general_uses_my: Mapped[str | None] = mapped_column(Text)
     contraindications: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
     warnings: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
     side_effects: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
@@ -183,7 +177,6 @@ class DrugInteraction(Timestamped, Base):
     ingredient_b: Mapped[str] = mapped_column(String(200), nullable=False)
     severity: Mapped[str] = mapped_column(String(20), nullable=False)  # major | moderate | minor
     description_en: Mapped[str] = mapped_column(Text, nullable=False)
-    description_my: Mapped[str | None] = mapped_column(Text)
     source_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("medical_sources.id", ondelete="SET NULL"))
     review_status: Mapped[str] = mapped_column(String(20), default="draft", nullable=False)
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
@@ -324,7 +317,6 @@ class SafetyRuleVersion(Base):
     version: Mapped[int] = mapped_column(Integer, nullable=False)
     definition: Mapped[dict] = mapped_column(JSON, nullable=False)
     message_en: Mapped[str] = mapped_column(Text, nullable=False)
-    message_my: Mapped[str | None] = mapped_column(Text)
     review_status: Mapped[str] = mapped_column(String(20), default="draft", nullable=False)
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     reviewed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
