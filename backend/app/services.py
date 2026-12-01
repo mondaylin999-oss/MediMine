@@ -10,8 +10,8 @@ from app.engines.matching import ConditionProfile, ProfileItem
 from app.engines.safety import RuleSpec
 from app.engines.types import AssessmentFacts, Observed
 from app.knowledge.lexicon import LEXICON
-from app.models import (Assessment, Condition, ConditionSymptom, MedicalSource, Medicine, MedicineIngredient,
-                        SafetyRule, SafetyRuleVersion, Symptom)
+from app.models import (Assessment, Condition, ConditionSymptom, MedicalDocument, MedicalSource, Medicine,
+                        MedicineIngredient, SafetyRule, SafetyRuleVersion, Symptom)
 
 
 def allowed_statuses() -> list[str]:
@@ -65,6 +65,51 @@ def medicine_statuses(db: Session) -> list[str]:
         return st
     approved = db.scalar(select(Medicine.id).where(Medicine.review_status == "approved").limit(1))
     return st if approved else ["approved", "draft", "in_review"]
+
+
+def document_statuses(db: Session) -> list[str]:
+    """Review statuses whose KNOWLEDGE-BASE DOCUMENTS may be searched.
+
+    Same rule as the condition and medicine loaders: approved content always wins, and a deployment
+    holding no approved document falls back to the bundled drafts instead of answering every
+    question with "no reviewed information". The assistant labels every cited passage with its
+    review status, so a draft answer is never presented as reviewed.
+    """
+    st = allowed_statuses()
+    if "draft" in st:
+        return st
+    approved = db.scalar(select(MedicalDocument.id).where(MedicalDocument.review_status == "approved").limit(1))
+    return st if approved else ["approved", "draft", "in_review"]
+
+
+def ensure_demo_documents(db: Session) -> int:
+    """Insert the bundled demo knowledge-base documents when the table is empty.
+
+    The assistant only answers from these rows, and the development seed that writes them is not
+    run in production, so a deployment without them answers every question with "no reviewed
+    information". They are DRAFT (``review_status="draft"``, ``is_demo=True``):
+    ``document_statuses`` serves them only while no approved document exists, each citation carries
+    its status, and the response is marked as using unreviewed content. Never overwrites content.
+    """
+    if db.scalar(select(MedicalDocument.id).limit(1)):
+        return 0
+    from app.seed import data  # local import: keeps the seed package out of the API import path
+
+    source = db.scalar(select(MedicalSource).where(MedicalSource.title == data.PLACEHOLDER_SOURCE["title"]))
+    if source is None:
+        source = MedicalSource(**data.PLACEHOLDER_SOURCE, retrieval_date=None)
+        db.add(source)
+        db.flush()
+    conditions = {c.code: c for c in db.scalars(select(Condition))}
+    added = 0
+    for code, text in data.DEMO_DOCUMENTS.items():
+        cond = conditions.get(code)
+        db.add(MedicalDocument(source_id=source.id, condition_id=cond.id if cond else None,
+                               title=(cond.name_en if cond else "When to seek emergency help"), language="en",
+                               content=text, review_status="draft", is_demo=True))
+        added += 1
+    db.commit()
+    return added
 
 
 def ensure_demo_conditions(db: Session) -> int:

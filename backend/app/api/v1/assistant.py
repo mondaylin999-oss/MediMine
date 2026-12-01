@@ -13,7 +13,7 @@ from app.core.config import get_settings
 from app.db.session import get_db
 from app.engines import safety
 from app.engines.types import AssessmentFacts, Observed
-from app.services import load_safety_rules
+from app.services import document_statuses, load_safety_rules
 
 router = APIRouter(prefix="/assistant", tags=["assistant"])
 
@@ -54,7 +54,7 @@ def ask(body: AskIn, db: Session = Depends(get_db)):
     for pat, kind in UNSAFE:
         if re.search(pat, low):
             return {"type": "refusal", "reason": kind, "answer": REFUSALS[kind], "citations": []}
-    passages = retrieve(db, body.question, s.allow_unreviewed_content)
+    passages = retrieve(db, body.question, document_statuses(db))
     if not passages:
         return {"type": "no_information", "citations": [],
                 "answer": "I don't have reviewed information about that yet. Please consult a trusted health source or a healthcare professional."}

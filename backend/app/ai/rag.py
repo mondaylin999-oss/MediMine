@@ -1,4 +1,4 @@
-"""Retrieval over APPROVED medical documents (draft allowed only in development, labelled).
+"""Retrieval over medical documents whose review status the caller allows (drafts stay labelled).
 v0.1 uses lexical scoring (portable to SQLite). On PostgreSQL, enable pgvector embeddings —
 see docs/AI_ARCHITECTURE.md. Retrieval never uses user-uploaded content as evidence."""
 import math
@@ -30,9 +30,10 @@ def _tokens(t: str) -> list[str]:
     return [w for w in _TOKEN.findall(t.lower()) if w not in _STOP]
 
 
-def retrieve(db: Session, query: str, allow_unreviewed: bool, k: int = 3) -> list[Passage]:
+def retrieve(db: Session, query: str, statuses: list[str], k: int = 3) -> list[Passage]:
+    # The caller decides which review statuses may be searched (see services.document_statuses),
+    # so an unapproved deployment fallback is made in one place rather than here.
     stmt = select(MedicalDocument).options(joinedload(MedicalDocument.source))
-    statuses = ["approved"] + (["draft", "in_review"] if allow_unreviewed else [])
     stmt = stmt.where(MedicalDocument.review_status.in_(statuses))
     docs = list(db.scalars(stmt))
     q = set(_tokens(query))

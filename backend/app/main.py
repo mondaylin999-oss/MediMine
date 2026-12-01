@@ -11,8 +11,8 @@ from app.api.v1 import admin, assessments, assistant, auth, healthcare, knowledg
 from app.core.config import get_settings
 from app.core.rate_limit import RateLimitMiddleware
 from app.db.session import SessionLocal
-from app.services import (ensure_demo_conditions, ensure_demo_medicines, ensure_demo_safety_rules,
-                          ensure_symptom_catalog)
+from app.services import (ensure_demo_conditions, ensure_demo_documents, ensure_demo_medicines,
+                          ensure_demo_safety_rules, ensure_symptom_catalog)
 
 log = logging.getLogger("medimind")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -28,6 +28,7 @@ async def lifespan(_: FastAPI):
             conditions = ensure_demo_conditions(db)
             rules = ensure_demo_safety_rules(db)
             medicines = ensure_demo_medicines(db)
+            documents = ensure_demo_documents(db)
         if added:
             log.info("Symptom catalog bootstrap: inserted %s entries", added)
         if conditions:
@@ -36,6 +37,8 @@ async def lifespan(_: FastAPI):
             log.info("Demo content bootstrap: inserted %s draft safety rules", rules)
         if medicines:
             log.info("Demo content bootstrap: inserted %s draft medicines", medicines)
+        if documents:
+            log.info("Demo content bootstrap: inserted %s draft knowledge-base documents", documents)
     except Exception:
         log.exception("Symptom catalog bootstrap failed")
     yield
