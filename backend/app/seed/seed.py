@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.knowledge.lexicon import LEXICON
 from app.models import (Condition, ConditionSymptom, DrugInteraction, MedicalDocument, MedicalSource, Medicine,
                         MedicineCondition, MedicineIngredient, SafetyRule, SafetyRuleVersion, Symptom)
-from app.seed import data
+from app.seed import data, medicines_catalog
 
 
 def seed(db: Session) -> None:
@@ -53,7 +53,11 @@ def seed(db: Session) -> None:
                                  message_my=data.MY_EMERGENCY if level == "emergency" else data.MY_URGENT,
                                  review_status="draft"))
 
-    for m in data.MEDICINES:
+    medicines: set[str] = set()
+    for m in [*data.MEDICINES, *medicines_catalog.records()]:
+        if m["generic_name"] in medicines:
+            continue  # the detailed development records win over the compact catalog entry
+        medicines.add(m["generic_name"])
         fields = {k: v for k, v in m.items() if k != "ingredients"}
         med = Medicine(**fields, source_ids=[str(placeholder.id)], review_status="draft", is_demo=True)
         med.ingredients = [MedicineIngredient(ingredient_name=i) for i in m["ingredients"]]

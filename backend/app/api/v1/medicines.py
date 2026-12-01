@@ -9,7 +9,7 @@ from app.api.deps import optional_user
 from app.db.session import get_db
 from app.engines import medicine_safety as ms
 from app.models import Allergy, DrugInteraction, MedicalSource, Medicine, MedicineIngredient, User
-from app.services import allowed_statuses
+from app.services import medicine_statuses
 
 router = APIRouter(prefix="/medicines", tags=["medicines"])
 EDU_NOTICE = ("Educational information only — not personalised medical advice. MediMind does not provide dosing. "
@@ -34,7 +34,7 @@ def _out(m: Medicine, db: Session, full: bool = True) -> dict:
 
 @router.get("")
 def search(q: str = Query("", max_length=100), limit: int = Query(20, le=100), offset: int = 0, db: Session = Depends(get_db)):
-    stmt = select(Medicine).where(Medicine.review_status.in_(allowed_statuses())).options(selectinload(Medicine.ingredients))
+    stmt = select(Medicine).where(Medicine.review_status.in_(medicine_statuses(db))).options(selectinload(Medicine.ingredients))
     if q.strip():
         like = f"%{ms.normalize(q)}%"
         stmt = stmt.where(or_(func.lower(Medicine.generic_name).like(like),
@@ -48,7 +48,7 @@ def search(q: str = Query("", max_length=100), limit: int = Query(20, le=100), o
 @router.get("/compare")
 def compare(ids: list[uuid.UUID] = Query(..., max_length=4), db: Session = Depends(get_db)):
     meds = [db.get(Medicine, i) for i in ids]
-    if any(m is None or m.review_status not in allowed_statuses() for m in meds):
+    if any(m is None or m.review_status not in medicine_statuses(db) for m in meds):
         raise HTTPException(404, "One or more medicines not found")
     return {"items": [_out(m, db) for m in meds], "notice": EDU_NOTICE}
 
@@ -56,7 +56,7 @@ def compare(ids: list[uuid.UUID] = Query(..., max_length=4), db: Session = Depen
 @router.get("/{medicine_id}")
 def detail(medicine_id: uuid.UUID, db: Session = Depends(get_db)):
     m = db.get(Medicine, medicine_id)
-    if not m or m.review_status not in allowed_statuses():
+    if not m or m.review_status not in medicine_statuses(db):
         raise HTTPException(404, "Medicine not found")
     return _out(m, db)
 
@@ -70,7 +70,7 @@ class InteractionIn(BaseModel):
 
 @router.post("/interactions")
 def interactions(body: InteractionIn, db: Session = Depends(get_db), user: User | None = Depends(optional_user)):
-    st = allowed_statuses()
+    st = medicine_statuses(db)
     meds, unknown = [], []
     for i in body.medicine_ids:
         m = db.get(Medicine, i)

@@ -10,8 +10,8 @@ from app.engines.matching import ConditionProfile, ProfileItem
 from app.engines.safety import RuleSpec
 from app.engines.types import AssessmentFacts, Observed
 from app.knowledge.lexicon import LEXICON
-from app.models import (Assessment, Condition, ConditionSymptom, MedicalSource, SafetyRule, SafetyRuleVersion,
-                        Symptom)
+from app.models import (Assessment, Condition, ConditionSymptom, MedicalSource, Medicine, MedicineIngredient,
+                        SafetyRule, SafetyRuleVersion, Symptom)
 
 
 def allowed_statuses() -> list[str]:
@@ -53,6 +53,20 @@ def condition_statuses(db: Session) -> list[str]:
     return st if approved else ["approved", "draft", "in_review"]
 
 
+def medicine_statuses(db: Session) -> list[str]:
+    """Review statuses whose MEDICINE content may be served.
+
+    Same rule as ``condition_statuses``: approved content always wins, and a deployment holding no
+    approved medicine falls back to the bundled draft catalog instead of returning "No reliable
+    information" for every search. The fallback ends as soon as one medicine is approved.
+    """
+    st = allowed_statuses()
+    if "draft" in st:
+        return st
+    approved = db.scalar(select(Medicine.id).where(Medicine.review_status == "approved").limit(1))
+    return st if approved else ["approved", "draft", "in_review"]
+
+
 def ensure_demo_conditions(db: Session) -> int:
     """Insert the bundled demo conditions when the knowledge base is empty.
 
@@ -87,6 +101,40 @@ def ensure_demo_conditions(db: Session) -> int:
             db.add(ConditionSymptom(condition_id=condition.id, symptom_id=symptom.id, weight=weight,
                                     is_key=is_key, absence_weight=absence_weight, source_id=source.id,
                                     review_status="draft"))
+        added += 1
+    db.commit()
+    return added
+
+
+def ensure_demo_medicines(db: Session) -> int:
+    """Insert the bundled draft medicine catalog when the medicine table is empty.
+
+    A deployment that never ran the development seed or ``import_medicines`` has no medicine rows,
+    so every search returns "No reliable information for this medicine is available". The rows
+    written here are DRAFT (``review_status="draft"``, ``is_demo=True``): ``medicine_statuses``
+    serves them only while no approved medicine exists, and the UI labels them unreviewed. The five
+    detailed development records win over their compact catalog entry. Never overwrites existing
+    content.
+    """
+    if db.scalar(select(Medicine.id).limit(1)):
+        return 0
+    from app.seed import data, medicines_catalog  # local import: keeps the seed package out of the API path
+
+    source = db.scalar(select(MedicalSource).where(MedicalSource.title == data.PLACEHOLDER_SOURCE["title"]))
+    if source is None:
+        source = MedicalSource(**data.PLACEHOLDER_SOURCE, retrieval_date=None)
+        db.add(source)
+        db.flush()
+    added = 0
+    seen: set[str] = set()
+    for m in [*data.MEDICINES, *medicines_catalog.records()]:
+        if m["generic_name"] in seen:
+            continue
+        seen.add(m["generic_name"])
+        fields = {k: v for k, v in m.items() if k != "ingredients"}
+        med = Medicine(**fields, source_ids=[str(source.id)], review_status="draft", is_demo=True)
+        med.ingredients = [MedicineIngredient(ingredient_name=i) for i in m["ingredients"]]
+        db.add(med)
         added += 1
     db.commit()
     return added
