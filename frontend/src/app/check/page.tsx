@@ -36,7 +36,7 @@ export default function Check() {
       <label htmlFor="desc" className="h2 block">{t.check.describe}</label>
       <textarea id="desc" rows={5} maxLength={4000} className="input" placeholder={t.check.placeholder} value={text} onChange={(e) => setText(e.target.value)} />
       <div><p className="muted mb-2">{t.check.examples}</p><div className="flex flex-wrap gap-2">{[t.check.sampleA, t.check.sampleB, t.check.sampleC].map((x) => (
-        <button key={x} onClick={() => setText(x)} className="rounded-full border border-ink-200 bg-white px-3 py-1 text-sm text-ink-700 hover:border-brand-300">{x}</button>))}</div></div>
+        <button key={x} onClick={() => setText(x)} className="rounded-full border border-ink-200 bg-surface px-3 py-1 text-sm text-ink-700 hover:border-brand-300">{x}</button>))}</div></div>
       <label className="flex items-start gap-2 text-sm text-ink-600"><input type="checkbox" className="mt-1" checked={consent} onChange={(e) => setConsent(e.target.checked)} />{t.check.aiConsent}</label>
       {err && <ErrorState message={err} />}
       <Button size="lg" disabled={busy || text.trim().length < 2} onClick={start}>{busy ? t.common.loading : t.check.analyze}</Button>

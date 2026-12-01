@@ -26,7 +26,7 @@ export default function Landing() {
       </div>
 
       <Reveal delay={140}>
-        <figure className="bg-white shadow-[0_20px_50px_-32px_rgba(18,58,79,.55)] ring-1 ring-ink-200/80">
+        <figure className="bg-surface shadow-[0_20px_50px_-32px_rgba(18,58,79,.55)] ring-1 ring-ink-200/80">
           {/* The red rule marks where a check starts: danger signs are screened before anything is scored. */}
           <div aria-hidden className="h-[3px] bg-danger-700" />
           <div className="p-6 sm:p-8">

@@ -10,7 +10,7 @@ function Region({ label, className, children }: { label: string; className?: str
 }
 
 function CardShell({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("rounded-xl2 border border-ink-100 bg-white p-5 shadow-card", className)}>{children}</div>;
+  return <div className={cx("rounded-xl2 border border-ink-100 bg-surface p-5 shadow-card", className)}>{children}</div>;
 }
 
 export function Skeleton({ className }: { className?: string }) {
@@ -27,7 +27,7 @@ export function SkeletonRows({ rows = 3, className }: { rows?: number; className
 // Auth gate only: a small centered hint while the session is restored, not a page layout.
 export function GatePlaceholder({ label, className }: { label: string; className?: string }) {
   return (<Region label={label} className={cx("flex min-h-[45vh] items-center justify-center", className)}>
-    <div className="flex items-center gap-3 rounded-xl2 border border-ink-100 bg-white px-5 py-4 shadow-card">
+    <div className="flex items-center gap-3 rounded-xl2 border border-ink-100 bg-surface px-5 py-4 shadow-card">
       <Skeleton className="h-8 w-8 rounded-full" />
       <div className="space-y-2"><Skeleton className="h-3 w-28" /><Skeleton className="h-3 w-20" /></div>
     </div>

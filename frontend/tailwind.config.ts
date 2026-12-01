@@ -2,16 +2,24 @@ import type { Config } from "tailwindcss";
 
 const easeSmooth = "cubic-bezier(.2,.7,.3,1)";
 
+// Every colour is a CSS variable (see globals.css), so `dark` swaps the whole palette without a
+// `dark:` variant on each element. Values are "r g b" channel triplets so opacity still works.
+const v = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
+  darkMode: "class",
   theme: {
     extend: {
       colors: {
-        brand: { 50: "#eef7fb", 100: "#d5ecf5", 200: "#a9d7ea", 300: "#72bcdb", 400: "#3f9cc6", 500: "#1f7fab", 600: "#16668c", 700: "#135372", 800: "#13455e", 900: "#123a4f" },
-        teal: { 50: "#ecfaf7", 100: "#cff2ea", 500: "#14a38b", 600: "#0f8572", 700: "#0f6a5c" },
-        ink: { 50: "#f7f9fb", 100: "#eef2f6", 200: "#dde4eb", 300: "#c3ced9", 400: "#94a3b4", 500: "#6b7b8e", 600: "#4f5e70", 700: "#3b4859", 800: "#273242", 900: "#141c27" },
-        danger: { 50: "#fef2f2", 100: "#fee2e2", 600: "#c81e1e", 700: "#a51616", 800: "#831414" },
-        warn: { 50: "#fffbeb", 100: "#fef3c7", 600: "#b45309", 700: "#92400e" },
+        surface: v("surface"),
+        brand: { 50: v("brand-50"), 100: v("brand-100"), 200: v("brand-200"), 300: v("brand-300"), 400: v("brand-400"),
+                 500: v("brand-500"), 600: v("brand-600"), 700: v("brand-700"), 800: v("brand-800"), 900: v("brand-900") },
+        teal: { 50: v("teal-50"), 100: v("teal-100"), 500: v("teal-500"), 600: v("teal-600"), 700: v("teal-700") },
+        ink: { 50: v("ink-50"), 100: v("ink-100"), 200: v("ink-200"), 300: v("ink-300"), 400: v("ink-400"),
+               500: v("ink-500"), 600: v("ink-600"), 700: v("ink-700"), 800: v("ink-800"), 900: v("ink-900") },
+        danger: { 50: v("danger-50"), 100: v("danger-100"), 600: v("danger-600"), 700: v("danger-700"), 800: v("danger-800") },
+        warn: { 50: v("warn-50"), 100: v("warn-100"), 600: v("warn-600"), 700: v("warn-700") },
       },
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],

@@ -2,19 +2,108 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: light; }
+/* Palette. Tailwind reads these channel triplets (see tailwind.config.ts), so `html.dark`
+   swaps every surface, border and text colour without touching component classes. */
+:root {
+  color-scheme: light;
+  --surface: 255 255 255;
+  --ink-50: 247 249 251;
+  --ink-100: 238 242 246;
+  --ink-200: 221 228 235;
+  --ink-300: 195 206 217;
+  --ink-400: 148 163 180;
+  --ink-500: 107 123 142;
+  --ink-600: 79 94 112;
+  --ink-700: 59 72 89;
+  --ink-800: 39 50 66;
+  --ink-900: 20 28 39;
+  --brand-50: 238 247 251;
+  --brand-100: 213 236 245;
+  --brand-200: 169 215 234;
+  --brand-300: 114 188 219;
+  --brand-400: 63 156 198;
+  --brand-500: 31 127 171;
+  --brand-600: 22 102 140;
+  --brand-700: 19 83 114;
+  --brand-800: 19 69 94;
+  --brand-900: 18 58 79;
+  --teal-50: 236 250 247;
+  --teal-100: 207 242 234;
+  --teal-500: 20 163 139;
+  --teal-600: 15 133 114;
+  --teal-700: 15 106 92;
+  --danger-50: 254 242 242;
+  --danger-100: 254 226 226;
+  --danger-600: 200 30 30;
+  --danger-700: 165 22 22;
+  --danger-800: 131 20 20;
+  --warn-50: 255 251 235;
+  --warn-100: 254 243 199;
+  --warn-600: 180 83 9;
+  --warn-700: 146 64 14;
+  --page-glow-a: 230 244 250;
+  --page-glow-b: 230 247 241;
+  --selection-bg: 169 215 234;
+  --selection-fg: 18 58 79;
+}
+
+html.dark {
+  color-scheme: dark;
+  --surface: 18 25 33;
+  --ink-50: 12 18 25;
+  --ink-100: 24 32 40;
+  --ink-200: 38 49 61;
+  --ink-300: 58 71 84;
+  --ink-400: 106 120 135;
+  --ink-500: 143 157 171;
+  --ink-600: 174 187 199;
+  --ink-700: 200 211 220;
+  --ink-800: 223 231 236;
+  --ink-900: 242 246 249;
+  --brand-50: 15 38 52;
+  --brand-100: 20 52 69;
+  --brand-200: 27 74 96;
+  --brand-300: 43 109 138;
+  --brand-400: 63 156 198;
+  --brand-500: 79 176 218;
+  --brand-600: 29 123 168;
+  --brand-700: 127 198 230;
+  --brand-800: 168 217 236;
+  --brand-900: 207 233 243;
+  --teal-50: 13 43 38;
+  --teal-100: 18 64 56;
+  --teal-500: 43 191 163;
+  --teal-600: 26 157 132;
+  --teal-700: 127 222 208;
+  --danger-50: 42 20 20;
+  --danger-100: 58 26 26;
+  --danger-600: 220 58 58;
+  --danger-700: 240 140 140;
+  --danger-800: 247 180 180;
+  --warn-50: 42 33 16;
+  --warn-100: 58 46 18;
+  --warn-600: 217 131 36;
+  --warn-700: 240 192 115;
+  --page-glow-a: 14 38 52;
+  --page-glow-b: 12 40 34;
+  --selection-bg: 27 74 96;
+  --selection-fg: 226 240 247;
+}
+
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
   @apply bg-ink-50 text-ink-900 antialiased;
   background-image:
-    radial-gradient(56rem 30rem at 8% -14%, #e6f4fa 0%, transparent 62%),
-    radial-gradient(44rem 26rem at 98% -6%, #e6f7f1 0%, transparent 58%);
+    radial-gradient(56rem 30rem at 8% -14%, rgb(var(--page-glow-a)) 0%, transparent 62%),
+    radial-gradient(44rem 26rem at 98% -6%, rgb(var(--page-glow-b)) 0%, transparent 58%);
   background-repeat: no-repeat;
   background-attachment: fixed;
+  transition: background-color 200ms ease, color 200ms ease;
 }
-::selection { background: #a9d7ea; color: #123a4f; }
-:lang(my) { line-height: 1.85; }
+::selection { background: rgb(var(--selection-bg)); color: rgb(var(--selection-fg)); }
 *:focus-visible { @apply outline-none ring-2 ring-brand-500 ring-offset-2; }
+/* The ring's offset matches the page, so a focused element never carries a hard white halo in dark. */
+html.dark *:focus-visible { --tw-ring-offset-color: rgb(var(--ink-50)); }
 
 @layer components {
   .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
@@ -22,7 +111,7 @@ body {
   .h2 { @apply text-lg font-semibold text-ink-900; }
   .muted { @apply text-sm text-ink-500; }
   .label { @apply mb-1 block text-sm font-medium text-ink-700; }
-  .input { @apply w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-ink-900 placeholder:text-ink-400 transition-shadow duration-150 focus:border-brand-500; }
+  .input { @apply w-full rounded-lg border border-ink-200 bg-surface px-3 py-2 text-ink-900 placeholder:text-ink-400 transition-shadow duration-150 focus:border-brand-500; }
 }
 
 /* Calm fallback for anyone who asks their OS to reduce motion: content appears, nothing slides. */

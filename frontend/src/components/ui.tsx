@@ -12,7 +12,7 @@ const press = "active:translate-y-px disabled:active:translate-y-0";
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "danger"; size?: "sm" | "md" | "lg" };
 const variants = {
   primary: "bg-brand-600 text-white shadow-sm hover:bg-brand-700 hover:shadow-md disabled:bg-ink-300 disabled:shadow-none",
-  secondary: "bg-white text-ink-800 border border-ink-200 hover:border-ink-300 hover:bg-ink-50",
+  secondary: "bg-surface text-ink-800 border border-ink-200 hover:border-ink-300 hover:bg-ink-50",
   ghost: "text-brand-700 hover:bg-brand-50",
   danger: "bg-danger-600 text-white shadow-sm hover:bg-danger-700 hover:shadow-md",
 };
@@ -24,7 +24,7 @@ export function LinkButton({ href, children, variant = "primary", size = "md", c
   return <Link href={href} className={cx("inline-flex items-center justify-center gap-2 rounded-lg font-medium", press, motion, variants[variant], sizes[size], className)}>{children}</Link>;
 }
 export function Card({ children, className, hover = false }: { children: ReactNode; className?: string; hover?: boolean }) {
-  return <div className={cx("rounded-xl2 border border-ink-100 bg-white p-5 shadow-card",
+  return <div className={cx("rounded-xl2 border border-ink-100 bg-surface p-5 shadow-card",
     hover && "transition duration-200 ease-smooth hover:-translate-y-0.5 hover:border-ink-200 hover:shadow-lift", className)}>{children}</div>;
 }
 /** Fades and lifts its children in on mount; used for staggered entrances. */
@@ -46,7 +46,7 @@ export function ErrorState({ message, onRetry, retryLabel }: { message: string; 
     <p>{message}</p>{onRetry && <Button variant="secondary" size="sm" className="mt-3" onClick={onRetry}>{retryLabel ?? t.common.retry}</Button>}</div>);
 }
 export function EmptyState({ children }: { children: ReactNode }) {
-  return <div className="animate-fadeIn rounded-xl border border-dashed border-ink-200 bg-white p-8 text-center text-sm text-ink-500">{children}</div>;
+  return <div className="animate-fadeIn rounded-xl border border-dashed border-ink-200 bg-surface p-8 text-center text-sm text-ink-500">{children}</div>;
 }
 export function Notice({ children, tone = "warn" }: { children: ReactNode; tone?: "warn" | "info" }) {
   return <div className={cx("animate-fadeIn rounded-lg border px-4 py-3 text-sm", tone === "warn" ? "border-warn-100 bg-warn-50 text-warn-700" : "border-brand-100 bg-brand-50 text-brand-800")}>{children}</div>;

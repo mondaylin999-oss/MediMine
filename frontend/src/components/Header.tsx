@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import ThemeToggle from "@/components/ThemeToggle";
 import { cx } from "./ui";
 
 export default function Header() {
@@ -31,7 +32,7 @@ export default function Header() {
   ];
   return (
     <header className={cx("sticky top-0 z-30 border-b backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-300 ease-smooth",
-      scrolled ? "border-ink-100 bg-white/85 shadow-[0_12px_30px_-20px_rgba(20,28,39,.45)]" : "border-transparent bg-white/60")}>
+      scrolled ? "border-ink-100 bg-surface/85 shadow-[0_12px_30px_-20px_rgba(20,28,39,.45)]" : "border-transparent bg-surface/60")}>
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Link href="/" className="group flex items-center gap-2 font-semibold text-ink-900">
           <Logo size={32} className="transition-transform duration-200 ease-smooth group-hover:-translate-y-0.5" />
@@ -42,6 +43,7 @@ export default function Header() {
             className={cx("rounded-md px-3 py-2 text-sm transition-colors duration-150", path?.startsWith(l.href) ? "bg-brand-50 text-brand-700" : "text-ink-600 hover:bg-ink-50 hover:text-ink-900")}>{l.label}</Link>))}
         </nav>
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           {user ? (<>
             <Link href="/dashboard" className="hidden text-sm text-ink-600 transition-colors hover:text-ink-900 sm:block">{t.nav.dashboard}</Link>
             <Link href="/settings" className="hidden text-sm text-ink-600 transition-colors hover:text-ink-900 sm:block">{t.nav.settings}</Link>
@@ -50,7 +52,7 @@ export default function Header() {
           <button className="rounded-md p-2 text-ink-600 transition-colors hover:bg-ink-50 lg:hidden" aria-label={t.nav.menu} aria-expanded={open} onClick={() => setOpen(!open)}>☰</button>
         </div>
       </div>
-      {open && (<nav className="animate-fadeIn border-t border-ink-100 bg-white lg:hidden" aria-label={t.nav.mobile}>
+      {open && (<nav className="animate-fadeIn border-t border-ink-100 bg-surface lg:hidden" aria-label={t.nav.mobile}>
         <div className="container-page flex flex-col py-2">
           {[...links, ...(user ? [{ href: "/dashboard", label: t.nav.dashboard }, { href: "/settings", label: t.nav.settings }] : [{ href: "/signup", label: t.nav.signup }])].map((l, i) => (
             <Link key={l.href} href={l.href} onClick={() => setOpen(false)}
