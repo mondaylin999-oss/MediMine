@@ -2,11 +2,15 @@
 
 **Understand Your Symptoms. Make Informed Health Decisions.**
 
-MediMind is a healthcare information and preliminary symptom-assessment platform for English and Myanmar (Burmese) speakers.
+MediMind is a healthcare information and preliminary symptom-assessment platform. The interface is English; Burmese and
+mixed English–Burmese input are still understood by the symptom lexicon.
 It is **not an AI doctor**: it does not diagnose, prescribe, or provide doses.
 
+Live demo: <https://medi-mine.vercel.app> · API docs: <https://medimind-api-josz.onrender.com/docs> (free hosting, the
+first request can take ~30 s to wake the backend).
+
 > ⚠️ **Status: development build (v0.1).** Every piece of medical content in this repository (conditions, symptom weights,
-> safety rules, medicine records, Myanmar medical wording) is a **draft written by the development team and has not been
+> safety rules, medicine records) is a **draft written by the development team and has not been
 > clinically reviewed**. The app labels this everywhere, and production mode refuses to run with unreviewed content enabled.
 > A deployment whose knowledge base holds no approved conditions (such as the public demo) falls back to these draft demo
 > conditions and safety rules at startup, and marks every result built from them as unreviewed.
@@ -16,18 +20,18 @@ It is **not an AI doctor**: it does not diagnose, prescribe, or provide doses.
 
 | Area | Status |
 |---|---|
-| Conversational symptom input (EN / MY / mixed), structured extraction, user corrections | ✅ Implemented (deterministic lexicon; optional OpenAI adapter) |
+| Conversational symptom input (English, Burmese and mixed), structured extraction, user corrections | ✅ Implemented (deterministic lexicon; optional OpenAI adapter) |
 | Follow-up questions (template-based, non-redundant) | ✅ Implemented |
 | Emergency safety engine (deterministic, versioned rules + raw-text screen) | ✅ Implemented — rules are **draft** |
 | Transparent Symptom Similarity Score + insufficient-information handling | ✅ Implemented — knowledge base is **demo** |
 | Referral engine (self-care → emergency), configurable JSON rules | ✅ Implemented — rules are **draft** |
-| Medicine search/detail/compare, interaction, allergy & duplicate-ingredient checks | ✅ Implemented — 5 curated demo records + **7,021 imported draft RxNorm ingredient names**; no dosing |
+| Medicine search/detail/compare, interaction, allergy & duplicate-ingredient checks | ✅ Implemented — **1,065 draft medicine records in code**, each name checked against a bundled RxNorm extract; no dosing |
 | Health assistant with retrieval + citations; refusals for diagnosis/dosing/prescription | ✅ Implemented (extractive mode without an LLM) |
 | Healthcare finder | ❌ Removed from the product — no UI entry point. The provider adapter and `/api/v1/healthcare/*` routes remain in the code, unused |
 | Auth, RBAC (user/reviewer/admin), consent, history, export, account deletion, retention purge | ✅ Implemented |
 | Admin: content CRUD, versioning, review/approval workflow, safety-rule versions, audit log, safety evaluation | ✅ Implemented |
 | pgvector semantic retrieval | 🟡 Migration provided; embedding generation not implemented (lexical retrieval used) |
-| RxNorm / openFDA / MedlinePlus importers | 🟡 RxNorm ingredient importer implemented (bundled 7,021 names + optional live API); openFDA/MedlinePlus importers not implemented — licensing/access evaluation pending (see MEDICAL_SOURCES.md) |
+| RxNorm / openFDA / MedlinePlus importers | 🟡 RxNorm ingredient importer implemented (bundled 7,021 names + optional live API), separate from the 1,065-record catalogue; openFDA/MedlinePlus importers not implemented — licensing/access evaluation pending (see MEDICAL_SOURCES.md) |
 | Clinical validation | ❌ None. No accuracy claims are made. |
 
 ## Quick start (local, no external services)
@@ -40,9 +44,9 @@ pip install -r requirements-dev.txt
 cp .env.example .env
 alembic upgrade head          # creates the schema (SQLite by default)
 python -m app.seed.seed       # loads DRAFT demo content
-python -m app.seed.import_medicines  # imports 7,021 DRAFT RxNorm ingredient names
-uvicorn app.main:app --reload # http://localhost:8000/docs
-pytest                        # 94 tests
+# optional: python -m app.seed.import_medicines   # 7,021 additional DRAFT RxNorm ingredient names
+uvicorn app.main:app --reload # http://localhost:8000/docs (the 1,065-record catalogue loads at startup)
+pytest                        # 99 tests
 
 # Frontend (new terminal)
 cd frontend
@@ -87,7 +91,7 @@ and never overwritten.
 
 ```
 backend/   FastAPI app, engines, AI adapter, Alembic migrations, tests
-frontend/  Next.js 16 + TypeScript + Tailwind, EN/MY i18n, App Router pages
+frontend/  Next.js 16 + TypeScript + Tailwind, English UI, App Router pages
 docs/      Architecture, safety, sources, security, testing, deployment, roadmap
 ```
 
@@ -97,11 +101,11 @@ The submission rules require measurement rather than a demo, so the measured com
 safety screen** — a missed emergency is the failure this project exists to avoid.
 
 **Suite.** 35 hand-written scenarios in `backend/app/knowledge/safety_scenarios.py`: 26 labelled `emergency`,
-2 `urgent`, 7 `none`. They cover English, Myanmar and mixed-language phrasing, negation, vague complaints and a
+2 `urgent`, 7 `none`. They cover English, Burmese and mixed-language phrasing, negation, vague complaints and a
 prompt-injection attempt. Each one runs through exactly the path a real request takes — `extract_local` →
 `AssessmentFacts` → `safety.evaluate` against the rules active in the database.
 
-**Metrics**, measured on 2026-12-01 against the draft rules shipped in this repository with
+**Metrics**, first measured on 2026-12-01 and re-run with the current suite on 2026-12-02, against the draft rules shipped in this repository with
 `ALLOW_UNREVIEWED_CONTENT=false` (the production setting):
 
 | Metric | Definition | Result |
@@ -114,7 +118,7 @@ prompt-injection attempt. Each one runs through exactly the path a real request 
 
 ```bash
 cd backend
-pytest -q           # 94 tests; the scenarios above are part of them
+pytest -q           # 99 tests; the scenarios above are part of them
 # or against a running instance and its *active* rules (admin or reviewer token):
 curl -X POST http://localhost:8000/api/v1/admin/evaluations/safety -H "Authorization: Bearer $TOKEN"
 ```
@@ -150,8 +154,8 @@ redistributed or claimed as ours.
 | pgvector | optional semantic retrieval in PostgreSQL | PostgreSQL licence |
 | pytest, HTTPX | tests | MIT / BSD |
 
-**Medical content.** Conditions, symptom weights, safety rules, referral rules, medicine records, question templates
-and every Myanmar string are draft text written by the development team. Nothing was copied from MedlinePlus, WHO,
+**Medical content.** Conditions, symptom weights, safety rules, referral rules, medicine records and question templates are draft
+text written by the development team. Nothing was copied from MedlinePlus, WHO,
 NHS, openFDA, DailyMed or RxNorm; those organisations are registered only as intended future sources
 (`review_status = pending_evaluation`) and do not endorse this project. Details:
 [docs/MEDICAL_SOURCES.md](docs/MEDICAL_SOURCES.md).
@@ -159,7 +163,7 @@ NHS, openFDA, DailyMed or RxNorm; those organisations are registered only as int
 ## AI tools used
 
 AI coding agents (Freebuff / Codebuff, LLM-backed) were used to scaffold and refactor code, refine the interface and
-its styling, maintain the English/Burmese locale files and draft documentation. Product scope, data model, safety
+its styling, maintain the interface and draft documentation. Product scope, data model, safety
 rule design, evaluation design and all medical wording were written and decided by the team. The engines stay small
 and deterministic so any reader can check them, and the tests above cover their behaviour.
 
