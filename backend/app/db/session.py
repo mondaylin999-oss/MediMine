@@ -9,6 +9,12 @@ class Base(DeclarativeBase):
 
 
 def make_engine(url: str):
+    # Allow running with no database configured: fall back to a local SQLite file so the
+    # app still boots (schema + demo content are created at startup). Data lives in this
+    # file; delete it to reset. Not for production.
+    url = (url or "").strip()
+    if not url:
+        url = "sqlite:///./medimind_dev.db"
     kwargs = {"pool_pre_ping": True}
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False}

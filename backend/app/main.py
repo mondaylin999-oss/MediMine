@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from app.api.v1 import admin, assessments, assistant, auth, healthcare, knowledge, medicines, users
 from app.core.config import get_settings
 from app.core.rate_limit import RateLimitMiddleware
-from app.db.session import SessionLocal
+from app.db.session import Base, SessionLocal, engine
 from app.services import (ensure_demo_conditions, ensure_demo_documents, ensure_demo_medicines,
                           ensure_demo_safety_rules, ensure_symptom_catalog)
 
@@ -20,6 +20,11 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    # SQLite (including the no-DB fallback file) may not have its schema yet, so create it on
+    # boot. PostgreSQL keeps using Alembic migrations; create_all there is intentionally skipped.
+    if engine.url.drivername.startswith("sqlite"):
+        import app.models  # noqa: F401  registers tables before create_all
+        Base.metadata.create_all(engine)
     # The symptom catalog is dictionary data bundled with the code and the foreign-key target for
     # stored assessment symptoms, so it must exist even where the demo seed is never run.
     try:
