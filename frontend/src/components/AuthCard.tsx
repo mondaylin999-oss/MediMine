@@ -11,14 +11,14 @@ export default function AuthCard({ title, sub, children, footer }: {
   const { t } = useI18n();
   return (
     <div className="mx-auto flex min-h-[62vh] w-full max-w-[27rem] items-center">
-      <div className="w-full rounded-xl2 border border-ink-200/80 bg-surface p-6 shadow-lift sm:p-8">
-        <Link href="/" className="mb-7 inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-ink-800">
+      <div className="w-full rounded-2xl border border-ink-200 bg-surface p-6 shadow-lift sm:p-8">
+        <Link href="/" className="mb-6 inline-flex items-center gap-2 title-4 text-ink-800">
           <Logo size={28} />{t.brand.name}
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink-900 sm:text-[1.7rem]">{title}</h1>
-        {sub && <p className="mt-2 text-sm leading-relaxed text-ink-500">{sub}</p>}
-        <div className="mt-7">{children}</div>
-        {footer && <div className="mt-7 border-t border-ink-100 pt-4 text-sm text-ink-600">{footer}</div>}
+        <h1 className="heading-4 text-ink-900">{title}</h1>
+        {sub && <p className="mt-2 body-6 text-ink-500">{sub}</p>}
+        <div className="mt-6">{children}</div>
+        {footer && <div className="mt-6 border-t border-ink-100 pt-4 body-6 text-ink-600">{footer}</div>}
       </div>
     </div>
   );

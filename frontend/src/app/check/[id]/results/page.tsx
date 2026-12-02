@@ -17,7 +17,7 @@ function MatchCard({ m }: { m: Match }) {
       <div className="min-w-[160px] text-right"><p className="text-2xl font-semibold text-brand-700">{m.score}<span className="text-base text-ink-400">/100</span></p>
         <p className="text-xs text-ink-500">{t.results.scoreLabel}</p></div>
     </div>
-    <div className="h-2 overflow-hidden rounded-full bg-ink-100" role="img" aria-label={`${t.results.scoreLabel} ${m.score} / 100`}><div className="h-full origin-left animate-growX rounded-full bg-gradient-to-r from-brand-500 to-teal-500" style={{ width: `${m.score}%` }} /></div>
+    <div className="h-2 overflow-hidden rounded-full bg-ink-100" role="img" aria-label={`${t.results.scoreLabel} ${m.score} / 100`}><div className="h-full origin-left animate-growX rounded-full bg-brand-600" style={{ width: `${m.score}%` }} /></div>
     <p className="text-xs text-ink-500">{t.results.scoreNote}</p>
     <dl className="grid gap-3 text-sm sm:grid-cols-2">
       <div><dt className="font-medium text-teal-700">{t.results.matching}</dt><dd>{names(m.matching_symptoms)}</dd></div>
