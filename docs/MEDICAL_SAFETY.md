@@ -36,12 +36,13 @@ duration ≥14 days, vomiting in children → doctor; insufficient information �
 from other outcomes. `/admin/evaluations/safety` reports the false-negative count. Development found and fixed two
 (chest pain phrased as "pressure in my chest", and Myanmar "ရင်ဘတ်အရမ်းနာ") during this build.
 
-Known gaps: the lexicon cannot understand every phrasing; negation handling is heuristic; Myanmar coverage is limited;
+Known gaps: the lexicon cannot understand every phrasing; negation handling is heuristic; Burmese input coverage is limited;
 no handling of pregnancy-specific, paediatric-specific or mental-health-specific pathways beyond self-harm language.
 
-## Translation review
-All Myanmar UI strings (`frontend/src/locales/my.ts`), condition names, question templates and emergency messages are
-machine-assisted drafts by the development team. They must be reviewed by qualified bilingual healthcare professionals.
+## Content review
+All condition names, symptom weights, question templates, emergency and referral messages, and the Burmese input patterns
+in `backend/app/knowledge/lexicon.py` are drafts written by the development team. The medical text must be reviewed and
+approved by qualified clinicians; the Burmese patterns must be checked by bilingual speakers before they are relied on.
 
 ## Required before deployment
 - [ ] Clinician review and approval of every safety rule, referral rule and question template
